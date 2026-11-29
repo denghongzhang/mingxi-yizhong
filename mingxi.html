@@ -18769,5 +18769,162 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 </script>
 <!-- ============ v199 END ============ -->
 
+<!-- ============ v202 BEGIN: 陪伴工具新增「新闻资讯」(新闻/康养/财经/生活 + 官方频道选择) ============ -->
+<style id="mx202css">
+/* 资讯 tab 与视图 */
+#ovDesk .dsk-tab.mx202-navtab{background:linear-gradient(135deg,#f0a83a,#d97a1c);color:#fff;border-color:#d97a1c;}
+.mx202-news{padding:2px 2px 8px;}
+.mx202-cats{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.mx202-cat{flex:1;min-width:66px;padding:8px 3px;border:2px solid #e3d4a8;border-radius:10px;background:#fffdf4;
+  font-size:12.5px;font-weight:800;color:#8a6a2f;cursor:pointer;text-align:center;transition:.15s;}
+.mx202-cat.on{background:linear-gradient(135deg,#e9b34a,#d0891e);color:#fff;border-color:#d0891e;}
+.mx202-chan{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:8px 10px;border-radius:11px;
+  background:linear-gradient(135deg,#fff8e6,#fdf0d2);border:1.5px solid #e8c979;flex-wrap:wrap;}
+.mx202-chan .lb{font-size:11px;font-weight:800;color:#8a6a2f;}
+.mx202-chan select{flex:1;min-width:130px;padding:6px 8px;border:1.5px solid #d9b45a;border-radius:8px;
+  background:#fffdf5;color:#5a4520;font-size:12px;font-weight:700;}
+.mx202-chan .go{padding:6px 10px;border:none;border-radius:8px;background:linear-gradient(135deg,#e09a2c,#c07a14);
+  color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;}
+.mx202-list{display:flex;flex-direction:column;gap:8px;}
+.mx202-item{position:relative;padding:11px 12px;border-radius:12px;background:linear-gradient(135deg,#fffef9,#f6f9ee);
+  border:1.5px solid #d9e7c4;box-shadow:0 2px 7px rgba(70,110,50,.07);}
+.mx202-item h4{margin:0 0 4px;font-size:13.5px;color:#2b5a34;line-height:1.4;padding-right:24px;}
+.mx202-item p{margin:0;font-size:11.5px;color:#5f6f52;line-height:1.55;}
+.mx202-item .meta{margin-top:5px;font-size:10px;color:#9aa486;}
+.mx202-tools{position:absolute;right:8px;top:9px;display:flex;gap:4px;}
+.mx202-tools b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;
+  background:#eef5e2;border:1px solid #cfe0ae;color:#3a6b2f;font-size:13px;cursor:pointer;}
+.mx202-tip{font-size:10.5px;color:#93a486;line-height:1.6;margin-top:10px;text-align:center;}
+.mx202-zoom{font-size:16px!important;line-height:1.5!important;}
+</style>
+<script id="mx202js">
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s);}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  function toast(t,ms){ try{ if(typeof showToast==='function'){showToast(t);return;} }catch(e){} }
+  function speak(t){ try{ if(typeof say==='function'){ say(t); return; } }catch(e){}
+    try{ if(window.speechSynthesis){ var u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=.95; speechSynthesis.speak(u); } }catch(e){} }
+
+  /* 四大新闻类别 + 可切换官方频道 */
+  var NEWS={
+    news:{
+      name:'新闻',
+      channels:[
+        ['新华社','https://www.news.cn/'],['人民网','http://www.people.com.cn/'],
+        ['央视新闻','https://news.cctv.com/'],['中国政府网','https://www.gov.cn/']
+      ],
+      items:[
+        ['牢记初心使命 奋力推进中国式现代化','权威报道：全国上下深入学习贯彻重要精神，凝聚奋进力量。'],
+        ['明溪：生态优先谱写绿色发展新篇','福建明溪坚持生态立县，南方红豆杉之乡走出绿色发展之路。'],
+        ['乡村振兴：让乡亲们的日子越过越红火','各地因地制宜发展特色产业，农民收入稳步增长。']
+      ]
+    },
+    health:{
+      name:'康养',
+      channels:[
+        ['国家卫健委','http://www.nhc.gov.cn/'],['健康中国','https://www.gov.cn/health/'],
+        ['央视健康','https://health.cctv.com/'],['中国中医药网','https://www.cntcm.com.cn/']
+      ],
+      items:[
+        ['春季养生：顺应时节调饮食起居','专家提醒：春养肝，宜清淡温补、早睡早起、适度运动。'],
+        ['每天健走半小时 身心更健康','规律有氧运动有助增强心肺功能、缓解压力。'],
+        ['明溪红豆杉林：天然氧吧康养胜地','君子峰自然保护区空气清新，是休闲养生的好去处。']
+      ]
+    },
+    finance:{
+      name:'财经',
+      channels:[
+        ['新华财经','https://www.cnfin.com/'],['人民网财经','http://finance.people.com.cn/'],
+        ['央视财经','https://finance.cctv.com/'],['中国政府网·经济','https://www.gov.cn/zhengce/']
+      ],
+      items:[
+        ['中国经济运行总体平稳 稳中向好','权威数据：主要指标保持在合理区间，发展韧性持续增强。'],
+        ['惠民生促消费 政策持续发力','多地推出促消费举措，释放市场活力、便利群众生活。'],
+        ['绿色金融助力生态产业发展','金融支持绿色低碳转型，生态资源价值加速转化。']
+      ]
+    },
+    life:{
+      name:'生活',
+      channels:[
+        ['央视生活','https://life.cctv.com/'],['人民网生活','http://life.people.com.cn/'],
+        ['新华网·生活','https://www.news.cn/'],['中国天气网','http://www.weather.com.cn/']
+      ],
+      items:[
+        ['今日生活提示：关注天气 合理着装','出行前查看当地天气，适时增减衣物，注意防暑防寒。'],
+        ['居家收纳小妙招 让家更整洁','分类收纳、物归原位，营造舒适整洁的居住环境。'],
+        ['明溪美食：舌尖上的地道风味','擂茶、客家人节庆美食，值得一试的明溪味道。']
+      ]
+    }
+  };
+  var curCat='news', zoom=false;
+
+  function renderNews(){
+    var d=NEWS[curCat];
+    var h='<div class="mx202-news">';
+    h+='<div class="mx202-cats">';
+    Object.keys(NEWS).forEach(function(k){ h+='<div class="mx202-cat'+(k===curCat?' on':'')+'" data-k="'+k+'">'+NEWS[k].name+'</div>'; });
+    h+='</div>';
+    h+='<div class="mx202-chan"><span class="lb">📡 官方频道</span>'
+      +'<select id="mx202Sel">'+d.channels.map(function(c,i){return '<option value="'+c[1]+'">'+c[0]+'</option>';}).join('')+'</select>'
+      +'<button class="go" id="mx202Go">打开频道</button></div>';
+    h+='<div class="mx202-list">';
+    d.items.forEach(function(it,i){
+      h+='<div class="mx202-item"><div class="mx202-tools">'
+        +'<b class="mx202-read" data-i="'+i+'" title="女声朗读">🔊</b>'
+        +'<b class="mx202-zoom" data-i="'+i+'" title="放大">🔍</b></div>'
+        +'<h4>'+it[0]+'</h4><p>'+it[1]+'</p>'
+        +'<div class="meta">来源：'+d.channels[0][0]+' 等官方频道 · 点击朗读/放大</div></div>';
+    });
+    h+='</div><div class="mx202-tip">新闻摘要为离线示例，点「打开频道」可前往对应官方网站获取最新资讯。<br>🔊 女声朗读 · 🔍 放大字号</div></div>';
+    var body=$('#dskBody'); if(!body) return;
+    body.innerHTML=h;
+    $$('.mx202-cat',body).forEach(function(c){ c.onclick=function(){ curCat=c.dataset.k; zoom=false; renderNews(); }; });
+    var sel=$('#mx202Sel'), go=$('#mx202Go');
+    if(go) go.onclick=function(){
+      var u=sel?sel.value:d.channels[0][1];
+      try{ window.open(u,'_blank','noopener'); }catch(e){ location.href=u; }
+      toast('📡 正在打开 '+d.name+' 官方频道',1800);
+    };
+    $$('.mx202-read',body).forEach(function(b){ b.onclick=function(){
+      var i=+b.dataset.i, it=d.items[i]; speak(it[0]+'。'+it[1]); toast('🔊 女声朗读中…',1600);
+    };});
+    $$('.mx202-zoom',body).forEach(function(b){ b.onclick=function(){
+      zoom=!zoom; var list=$('.mx202-list'); if(list) list.style.fontSize=zoom?'1.35em':'';
+      $$('.mx202-item h4,.mx202-item p',body).forEach(function(e){ e.style.fontSize=zoom?(e.tagName==='H4'?'18px':'15px'):''; });
+      toast(zoom?'🔍 已放大字号':'🔍 已恢复字号',1400);
+    };});
+  }
+
+  function injectNewsTab(){
+    var tabs=$('.dsk-tabs'); if(!tabs||tabs.querySelector('[data-v="news"]')) return;
+    var t=document.createElement('div'); t.className='dsk-tab mx202-navtab'; t.setAttribute('data-v','news');
+    t.textContent='📰 资讯';
+    tabs.appendChild(t);
+    t.onclick=function(e){
+      e.stopPropagation();
+      $$('.dsk-tab').forEach(function(x){x.classList.remove('on');}); t.classList.add('on');
+      renderNews();
+    };
+  }
+
+  /* 沿用 v197 的劫持方式：挂到 MX_DESK.render/open */
+  var it=setInterval(function(){
+    if(window.MX_DESK&&window.MX_DESK.render){
+      clearInterval(it);
+      var _r=window.MX_DESK.render;
+      window.MX_DESK.render=function(w){ if(w==='news'){ renderNews(); return; } return _r.apply(this,arguments); };
+      var _o=window.MX_DESK.open;
+      window.MX_DESK.open=function(){ injectNewsTab(); return _o.apply(this,arguments); };
+      injectNewsTab();
+    }
+  },200);
+  setTimeout(function(){ clearInterval(it); },12000);
+
+  window.MX_NEWS={ render:renderNews, categories:Object.keys(NEWS), data:NEWS };
+})();
+</script>
+<!-- ============ v202 END ============ -->
+
 </body>
 </html>
