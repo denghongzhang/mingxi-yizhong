@@ -18928,5 +18928,46 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 </script>
 <!-- ============ v202 END ============ -->
 
+
+<!-- ============ v204 BEGIN: 修复陪伴桌面「生活」tab 工具点击无效（保留 v199 外部入口重定向） ============ -->
+<script id="mx204js">
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s);}
+
+  /* 背景：v199 为「取消独立生活助理」全局重写 openOv，把 ovAsst 重定向到 ovDesk。
+     副作用：陪伴桌面「生活」tab 的工具图标走 v196 gotoApp('ovAsst') 时被拦回桌面，点击无反应。
+     修复：仅在「陪伴桌面内部导航」时放行真实 ovAsst 面板；外部入口仍按 v199 走陪伴桌面。 */
+  window.__mxDeskInnerNav=false;
+  var prev=window.openOv;
+  if(typeof prev==='function'){
+    window.openOv=function(id){
+      if(id==='ovAsst' && window.__mxDeskInnerNav){
+        window.__mxDeskInnerNav=false;
+        var ov=document.getElementById('ovAsst');
+        if(ov){
+          ov.classList.add('show');
+          try{ if(window.MX_ASSIST && typeof window.MX_ASSIST.refresh==='function') window.MX_ASSIST.refresh(); }catch(e){}
+          return true;
+        }
+      }
+      return prev.apply(this,arguments);
+    };
+  }
+
+  /* 在「生活」tab 的工具图标点击（捕获阶段）打内部导航标记，先于 v196 的 onclick */
+  var host=$('#dskBody');
+  if(host){
+    host.addEventListener('click',function(e){
+      var app=e.target.closest?e.target.closest('.dsk-app'):null;
+      if(!app) return;
+      var tab=$('#ovDesk .dsk-tab.on');
+      if(tab && tab.dataset.v==='life') window.__mxDeskInnerNav=true;
+    },true);
+  }
+})();
+</script>
+<!-- ============ v204 END ============ -->
+
 </body>
 </html>
