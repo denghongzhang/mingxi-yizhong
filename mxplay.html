@@ -19010,5 +19010,71 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 </script>
 <!-- ============ v205 END ============ -->
 
+
+<!-- ============ v206 BEGIN: 修复陪伴桌面工具点击跳回主界面（ovAsst 被 display:none!important 永久隐藏） ============ -->
+<style id="mx206css">
+  /* 覆盖 v199 的 #ovAsst{display:none!important}：仅在从陪伴桌面内部导航打开时生效 */
+  #ovAsst.mx206-open{ display:flex!important; }
+  #ovAsst.mx206-open .panel{ z-index:130; }
+</style>
+<script id="mx206js">
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s);}
+  function openAsst(){
+    var ov=$('#ovAsst'); if(!ov) return;
+    ov.classList.add('mx206-open');   /* 突破 display:none!important */
+    ov.classList.add('show');
+    try{ if(window.MX_ASSIST&&typeof window.MX_ASSIST.refresh==='function') window.MX_ASSIST.refresh(); }catch(e){}
+  }
+  function closeAsst(){
+    var ov=$('#ovAsst'); if(!ov) return;
+    ov.classList.remove('mx206-open');
+    ov.classList.remove('show');
+  }
+
+  /* 1) 重新包装 openOv（在 v204 之后）：内部导航标记成立时，强制显示 ovAsst */
+  var prev=window.openOv;
+  if(typeof prev==='function'){
+    window.openOv=function(id){
+      if(id==='ovAsst' && window.__mxDeskInnerNav){
+        window.__mxDeskInnerNav=false;
+        openAsst();
+        return true;
+      }
+      return prev.apply(this,arguments);
+    };
+  }
+
+  /* 2) v204 的捕获标记可能被 v205 之后逻辑影响，这里在 dsk-body 再兜底打一次标记 */
+  var body=$('#dskBody');
+  if(body){
+    body.addEventListener('click',function(e){
+      var app=e.target.closest?e.target.closest('.dsk-app'):null;
+      if(!app) return;
+      var tab=$('#ovDesk .dsk-tab.on');
+      if(tab && (tab.dataset.v==='life'||tab.dataset.v==='work')) window.__mxDeskInnerNav=true;
+    },true);
+  }
+
+  /* 3) 生活/工作面板关闭按钮与遮罩点击：同步移除 mx206-open，避免下次显示异常 */
+  var t=setInterval(function(){
+    var ov=$('#ovAsst'); if(!ov) return;
+    if(!ov.dataset.v206c){
+      ov.dataset.v206c='1';
+      var close=$('#mx179Close',ov);
+      if(close) close.addEventListener('click',closeAsst,true);
+      ov.addEventListener('click',function(e){ if(e.target===ov) closeAsst(); },true);
+    }
+    clearInterval(t);
+  },400);
+  setTimeout(function(){ clearInterval(t); },12000);
+
+  /* 4) 对外暴露：供其它入口在需要时强制打开 */
+  window.MX_ASSIST_SHOW=openAsst;
+})();
+</script>
+<!-- ============ v206 END ============ -->
+
 </body>
 </html>
