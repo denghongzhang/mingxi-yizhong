@@ -18508,5 +18508,207 @@ window.MX_198={slim:slimBar};
 </script>
 <!-- ============ v198 END ============ -->
 
+<!-- ============ v199 BEGIN: 缩放键嵌入标签+文字链接 / 取消生活助理 / 首屏加固 / 三倍乡镇奖励关 ============ -->
+<style id="mx199css">
+/* ===== ① 缩放键嵌入「杉杉陪伴助理」胶囊内右侧 ===== */
+#mxRoam #rmLv{
+  display:inline-flex!important; align-items:center; gap:5px;
+  padding:3px 6px 3px 12px!important; cursor:pointer!important;
+  border-radius:22px!important;
+}
+#mxRoam #rmZoomHint{
+  position:static!important; right:auto!important; top:auto!important; bottom:auto!important; left:auto!important;
+  display:inline-flex!important; align-items:center; justify-content:center; flex:0 0 auto;
+  width:17px!important; height:17px!important; min-width:17px!important;
+  margin:0!important; padding:0!important; border:1.5px solid #fff3c0!important; border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a83a 62%,#b8801c)!important;
+  color:#5a3d0c!important; font-size:11px!important; line-height:1!important; font-weight:900!important;
+  box-shadow:0 1px 4px rgba(120,80,10,.55),inset 0 1px 0 rgba(255,255,255,.75)!important;
+  animation:none!important; transform:none!important;
+}
+#mxRoam #rmZoomHint:active{ transform:scale(.9)!important; }
+/* 文字与缩放键之间的细分隔线 */
+#mxRoam #rmLv .mx199-sep{ width:1px; height:11px; background:rgba(255,235,168,.75); border-radius:1px; flex:0 0 auto; }
+
+/* ===== ② 取消「杉杉生活助理」面板 ===== */
+#ovAsst{ display:none!important; }
+
+/* ===== ③ 首屏加固：徽章/宠物未注入或不显色时不空白 ===== */
+#mxGzBadge:empty::before{ content:'💠'; font-size:20px; }
+#mxGzPet:empty::before{ content:'🌰'; font-size:20px; }
+/* 微信X5等内核对重复ID渐变 url() 解析失败会导致矿石主晶体隐形——给实心兜底色 */
+#mxGzBadge svg path[fill="url(#mxGa)"]{ fill:#2f9e6e!important; }
+#mxGzBadge svg path[fill="url(#mxGb)"]{ fill:#e0a31e!important; }
+#mxGzBadge svg path[fill="url(#mxGc)"]{ fill:#b5341f!important; }
+
+/* ===== ④ 三倍乡镇奖励关 ===== */
+.mx199-bonus-badge{
+  position:fixed; top:46px; right:10px; z-index:130;
+  padding:5px 10px; border-radius:16px; cursor:pointer;
+  background:linear-gradient(135deg,#ffe9a8,#e0a83a 60%,#b8801c);
+  border:1.5px solid #fff6d8; color:#5a3d08; font-size:11.5px; font-weight:900;
+  box-shadow:0 3px 12px rgba(140,95,20,.45),inset 0 1px 0 rgba(255,255,255,.8);
+  animation:mx199BonusPulse 2.4s ease-in-out infinite;
+}
+@keyframes mx199BonusPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.mx199-bonus-tag{ display:inline-block; margin-left:6px; padding:1px 7px; border-radius:10px;
+  background:linear-gradient(135deg,#ff8a5b,#e0451c); color:#fff; font-size:10px; font-weight:900;
+  box-shadow:0 1px 4px rgba(180,60,20,.5); }
+</style>
+<script id="mx199js">
+(function(){
+'use strict';
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function toast(m){try{if(window.showToast)window.showToast(m);}catch(e){}}
+
+/* ============ ① 缩放键嵌入标签 + 文字链接 ============ */
+function embedZoom(){
+  var lv=document.getElementById('rmLv'), zh=document.getElementById('rmZoomHint');
+  if(!lv||!zh) return false;
+  if(zh.parentNode!==lv){
+    var sep=document.createElement('span'); sep.className='mx199-sep';
+    lv.appendChild(sep);
+    lv.appendChild(zh);   // 缩放键置于文字右边（胶囊框内右侧）
+  }
+  if(!lv.dataset.v199link){
+    lv.dataset.v199link='1';
+    lv.addEventListener('click',function(e){
+      if(e.target.closest('#rmZoomHint')) return;   // 缩放键交给自身 handler
+      e.stopPropagation();
+      try{ if(window.MX_DESK&&window.MX_DESK.open) window.MX_DESK.open(); }catch(err){}
+    },true);
+  }
+  return true;
+}
+
+/* ============ ② 取消生活助理：所有入口改开陪伴桌面 ============ */
+try{
+  if(window.MX_ASSIST) window.MX_ASSIST.open=function(){
+    try{ if(window.MX_DESK&&window.MX_DESK.open) window.MX_DESK.open(); }catch(e){}
+  };
+}catch(e){}
+var _openOv199=window.openOv;
+if(typeof _openOv199==='function'){
+  window.openOv=function(id){
+    if(id==='ovAsst') id='ovDesk';
+    return _openOv199.apply(this,[id].concat(Array.prototype.slice.call(arguments,1)));
+  };
+}
+function killAsst(){
+  var o=document.getElementById('ovAsst'); if(o){o.classList.remove('show');}
+}
+
+/* ============ ③ 首屏加固：能量一致性 + 徽章补绘 ============ */
+function bootFix(){
+  try{
+    var v=localStorage.getItem('mx_pet_score');
+    /* 首次进入（无记录）统一从 60000 起步，避免天气显示 60000 而矿区显示 0 的首屏不一致 */
+    if(v===null||v===''||isNaN(parseInt(v,10))||parseInt(v,10)<0){ localStorage.setItem('mx_pet_score','60000'); }
+    if(window.MX_GZ&&window.MX_GZ.render) window.MX_GZ.render();
+    if(window.MX_PET&&window.MX_PET.render) window.MX_PET.render();
+    if(window.MX_WX&&window.MX_WX.onEnergy) window.MX_WX.onEnergy();
+  }catch(e){}
+}
+var bt=setInterval(function(){
+  var done=embedZoom(); killAsst();
+  if(done){ clearInterval(bt); bootFix(); }
+},250);
+setTimeout(function(){clearInterval(bt);bootFix();},6000);
+
+/* ============ ④ 三倍乡镇奖励关 ============ */
+var BONUS_IDX=-1;
+var TOWNS=[
+  {label:'雪峰镇',kind:'dept',desc:'明溪县城所在镇'},
+  {label:'盖洋镇',kind:'dept',desc:'红豆杉之乡，明溪大镇'},
+  {label:'胡坊镇',kind:'feature',desc:'胡坊学校所在镇'},
+  {label:'瀚仙镇',kind:'dept',desc:'杨时故里龙湖村所在镇'},
+  {label:'城关乡',kind:'feature',desc:'城区近郊乡'},
+  {label:'沙溪乡',kind:'dept',desc:'胡志明故里，侨乡之源'},
+  {label:'夏阳乡',kind:'feature',desc:'君子峰自然保护区所在乡'},
+  {label:'枫溪乡',kind:'dept',desc:'枫溪学校所在乡'},
+  {label:'夏坊乡',kind:'feature',desc:'夏坊学校所在乡'}
+];
+function addBonusLevel(){
+  try{
+    if(LEVELS.length<=50){
+      BONUS_IDX=LEVELS.length;
+      LEVELS.push({
+        year:2099.1, track:'county', yLabel:'🎁 三倍奖励', name:'明溪九乡镇 · 三倍积分',
+        intro:'明溪现辖4镇5乡共9个乡镇：雪峰镇、盖洋镇、胡坊镇、瀚仙镇、城关乡、沙溪乡、夏阳乡、枫溪乡、夏坊乡。这是10关速通通关后的奖励关——消除积分三倍，看看你能否一口气压住九乡山水！',
+        features:['4镇5乡','九乡镇','三倍积分'],
+        note:'本关为10关速通奖励关，积分按三倍计算；乡镇名称据明溪县政府2024年行政区划。',
+        rows:5, cols:6, tokens:TOWNS, alumni:[], bonus3x:true
+      });
+      /* 补全乡镇词条说明，避免知识卡空白（TOKEN_DESC 为顶层 const，需 eval 访问） */
+      try{
+        window.TOWNS199=TOWNS;
+        window.eval('(function(){ (window.TOWNS199||[]).forEach(function(t){ if(!TOKEN_DESC[t.label]) TOKEN_DESC[t.label]=t.desc; }); })()');
+      }catch(e){}
+    }else{
+      for(var i=0;i<LEVELS.length;i++) if(LEVELS[i].bonus3x){ BONUS_IDX=i; break; }
+    }
+  }catch(e){}
+}
+function liteClearedCount(){
+  try{ return (JSON.parse(localStorage.getItem('fafu_llk_lite_cleared')||'[]')||[]).length; }catch(e){ return 0; }
+}
+function bonusUnlocked(){ return BONUS_IDX>=0 && liteClearedCount()>=10; }
+
+/* 积分三倍：劫持现有 addScore（v149 技能倍率链保持） */
+var _addScore199=window.addScore;
+if(typeof _addScore199==='function'){
+  window.addScore=function(pts,src){
+    try{ if(typeof curIdx!=='undefined' && curIdx===BONUS_IDX && LEVELS[BONUS_IDX] && LEVELS[BONUS_IDX].bonus3x) pts=pts*3; }catch(e){}
+    return _addScore199(pts,src);
+  };
+}
+
+/* 10关通关后：把奖励关追加到速通赛道末尾 */
+var _track199=window.trackIdxs;
+if(typeof _track199==='function'){
+  window.trackIdxs=function(){
+    var a=_track199.apply(this,arguments)||[];
+    try{
+      if(window.MX_LITE&&MX_LITE.on&&bonusUnlocked()){
+        a=a.slice(); if(a.indexOf(BONUS_IDX)<0) a.push(BONUS_IDX);
+      }
+    }catch(e){}
+    return a;
+  };
+}
+
+/* 奖励关徽标：10关通关后出现，点击直达 */
+var bonusBtn=null;
+function ensureBonusBtn(){
+  if(bonusBtn&&bonusBtn.parentNode) return;
+  if(!bonusUnlocked()) return;
+  bonusBtn=document.createElement('div'); bonusBtn.className='mx199-bonus-badge';
+  bonusBtn.innerHTML='🎁 三倍奖励关 · 明溪九乡镇';
+  bonusBtn.onclick=function(e){
+    e.stopPropagation();
+    try{
+      closeOv('ovWin');
+      curIdx=BONUS_IDX;
+      if(typeof loadLevel==='function') loadLevel();
+      toast('🎁 三倍积分奖励关：明溪九乡镇');
+    }catch(err){}
+  };
+  document.body.appendChild(bonusBtn);
+}
+var it=setInterval(function(){
+  if(BONUS_IDX<0) addBonusLevel();
+  ensureBonusBtn();
+},400);
+setTimeout(function(){clearInterval(it);},20000);
+
+/* 对外接口 */
+window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, embedZoom:embedZoom };
+})();
+</script>
+<!-- ============ v199 END ============ -->
+
 </body>
 </html>
