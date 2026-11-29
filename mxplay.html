@@ -18444,5 +18444,69 @@ window.MX_197={ hour:hourShow, closeHour:closeHour, intro:renderIntro, diary:rec
 </script>
 <!-- ============ v197 END ============ -->
 
+<!-- ============ v198 BEGIN: 陪伴助理精简美化 ============ -->
+<style id="mx198css">
+/* ===== 底部标签：只保留「杉杉陪伴助理」，精美胶囊 ===== */
+#mxRoam .mx197-ctrlbar{
+  left:50%!important; bottom:2px!important;
+  display:flex!important; align-items:center; justify-content:center;
+  gap:0!important; padding:0!important; margin:0!important;
+  background:transparent!important; border:none!important; box-shadow:none!important;
+  width:auto!important; white-space:nowrap;
+}
+#mxRoam .mx197-ctrlbar .mx197-k{display:none!important;} /* 移除 − ＋ 📱 */
+#mxRoam #rmLv{
+  position:static!important; left:auto!important; bottom:auto!important; transform:none!important;
+  display:inline-block!important; flex:0 0 auto!important;
+  font-size:11.5px!important; font-weight:900!important; letter-spacing:1px!important;
+  padding:3px 13px!important; line-height:1.4!important; border-radius:22px!important;
+  color:#fff!important; text-shadow:0 1px 2px rgba(0,0,0,.35)!important;
+  background:linear-gradient(135deg,#3a9a52 0%,#2f7d3f 45%,#17532a 100%)!important;
+  border:1.5px solid #ffe9a8!important;
+  box-shadow:0 3px 10px rgba(20,60,30,.5),inset 0 1px 0 rgba(255,255,255,.4),0 0 8px rgba(255,225,140,.35)!important;
+  animation:mx198LabelGlow 2.8s ease-in-out infinite!important;
+}
+@keyframes mx198LabelGlow{
+  0%,100%{box-shadow:0 3px 10px rgba(20,60,30,.5),inset 0 1px 0 rgba(255,255,255,.4),0 0 8px rgba(255,225,140,.35);}
+  50%{box-shadow:0 3px 14px rgba(20,60,30,.55),inset 0 1px 0 rgba(255,255,255,.5),0 0 14px rgba(255,225,140,.6);}
+}
+
+/* ===== 右上缩放键：唯一缩放入口，精修为金色圆钮 ===== */
+#mxRoam .rm-zoomhint{
+  width:24px!important; height:24px!important; right:-9px!important; top:-9px!important;
+  display:flex!important; align-items:center; justify-content:center;
+  border-radius:50%!important; border:2px solid #fff!important;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a83a 60%,#b8801c)!important;
+  color:#5a3d0c!important; font-size:15px!important; font-weight:900!important; line-height:1!important;
+  box-shadow:0 3px 8px rgba(120,80,10,.5),inset 0 1px 0 rgba(255,255,255,.7)!important;
+  cursor:pointer!important; z-index:9!important;
+  animation:mx198ZoomPulse 3s ease-in-out infinite!important;
+}
+@keyframes mx198ZoomPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+#mxRoam .rm-zoomhint:active{transform:scale(.9)!important;}
+
+/* ===== 取消右侧两个链接键：📱(上面已隐藏) + 添加桌面悬浮球 ===== */
+#fabDesk{display:none!important;}
+
+/* 巡场时隐藏标签（保留既有行为） */
+#mxRoam.mx192-parade #rmLv{display:none!important;}
+</style>
+<script id="mx198js">
+(function(){
+'use strict';
+function $(s){return document.querySelector(s);}
+/* 精简控制条：移除 − ＋ 📱 三个键，只留「杉杉陪伴助理」标签 */
+function slimBar(){
+  var bar=$('#mxRoam .mx197-ctrlbar'); if(!bar)return;
+  Array.prototype.slice.call(bar.querySelectorAll('.mx197-k')).forEach(function(b){b.remove();});
+  var lv=$('#mxRoam #rmLv'); if(lv&&bar!==lv.parentNode) bar.appendChild(lv);
+}
+var t=setInterval(function(){if($('#mxRoam .mx197-ctrlbar')){slimBar();clearInterval(t);}},300);
+setTimeout(function(){clearInterval(t);},8000);
+window.MX_198={slim:slimBar};
+})();
+</script>
+<!-- ============ v198 END ============ -->
+
 </body>
 </html>
