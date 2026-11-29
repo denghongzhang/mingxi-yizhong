@@ -19076,5 +19076,89 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 </script>
 <!-- ============ v206 END ============ -->
 
+
+<!-- ============ v207 BEGIN: 陪伴桌面单功能聚焦（点哪个只显示哪个功能 + 返回键） ============ -->
+<style id="mx207css">
+  #ov207Focus .mx207-panel{background:var(--paper);border:2px solid var(--line);border-radius:18px;
+    max-width:520px;width:100%;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0;}
+  .mx207-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;
+    padding:12px 14px;background:linear-gradient(135deg,#5aa34a,#3a7a2c);border-radius:16px 16px 0 0;
+    box-shadow:0 2px 8px rgba(40,80,30,.18);}
+  .mx207-back{background:#fff;color:#2f6b23;border:none;border-radius:9px;padding:8px 12px;
+    font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap;}
+  .mx207-back:active{transform:scale(.96);}
+  .mx207-title{color:#fff;font-size:15px;font-weight:800;font-family:serif;flex:1;text-align:center;padding-right:64px;}
+  .mx207-host{padding:12px 14px 18px;}
+  .mx207-host .mx179-card,.mx207-host .wk-card{width:100%!important;margin:0 0 4px!important;box-shadow:none;}
+</style>
+<div class="overlay" id="ov207Focus"><div class="panel mx207-panel">
+  <div class="mx207-bar"><button class="mx207-back" id="mx207Back">← 返回桌面</button><span class="mx207-title" id="mx207Title"></span></div>
+  <div class="mx207-host" id="mx207Host"></div>
+</div></div>
+<script id="mx207js">
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s);}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  var LIFE_NAMES=['📖 每日一言','🌤️ 天气管家','⏱️ 专注番茄钟','✅ 待办清单','💧 喝水打卡','🎲 决策骰子','💡 明溪冷知识','🎈 心情打气','📅 重要日子'];
+  var WORK_NAMES=['✅ 工作任务','⏱️ 专注计时','📝 会议纪要','✉️ 措辞助手','🎯 任务排序','💡 效率贴士','📖 职场箴言','🔍 每日复盘','📚 技能清单','🎈 工作打气','🏆 成就墙','🧭 职场心法'];
+  var origin=null; /* {parent,ref,tab,card} */
+
+  function closeOvSafe(id){ try{ if(typeof closeOv==='function') closeOv(id); else document.getElementById(id).classList.remove('show'); }catch(e){ document.getElementById(id).classList.remove('show'); } }
+
+  function focusOpen(tab,idx){
+    var panelSel = tab==='life' ? '#ovAsst' : '#ovWork';
+    var cardSel  = tab==='life' ? '.mx179-card' : '.wk-card';
+    var names    = tab==='life' ? LIFE_NAMES : WORK_NAMES;
+    var panel=$(panelSel); if(!panel) return;
+    var card=$$(cardSel,panel)[idx]; if(!card) return;
+    origin={parent:card.parentNode,ref:card.nextSibling,tab:tab,card:card};
+    var host=$('#mx207Host'); host.innerHTML=''; host.appendChild(card);
+    $('#mx207Title').textContent = names[idx] || '功能';
+    closeOvSafe('ovDesk');
+    $('#ov207Focus').classList.add('show');
+    host.scrollTop=0;
+  }
+
+  function backToDesk(){
+    var host=$('#mx207Host');
+    if(origin && origin.card){
+      try{ origin.parent.insertBefore(origin.card, origin.ref); }catch(e){ origin.parent.appendChild(origin.card); }
+    }
+    $('#ov207Focus').classList.remove('show');
+    host.innerHTML='';
+    var tab=origin?origin.tab:'life'; origin=null;
+    setTimeout(function(){
+      if(window.MX_DESK&&window.MX_DESK.open){
+        window.MX_DESK.open();
+        var t=$('#ovDesk .dsk-tab[data-v="'+tab+'"]'); if(t) t.click();
+      }
+    },120);
+  }
+
+  /* 拦截陪伴桌面「生活/工作」tab 的图标点击（捕获阶段，先于 v196 gotoApp） */
+  var body=$('#dskBody');
+  if(body){
+    body.addEventListener('click',function(e){
+      var app=e.target.closest?e.target.closest('.dsk-app'):null;
+      if(!app) return;
+      var desk=$('#ovDesk'); if(!desk||!desk.classList.contains('show')) return;
+      var tabEl=$('#ovDesk .dsk-tab.on'); var v=tabEl?tabEl.dataset.v:'';
+      if(v!=='life'&&v!=='work') return; /* 导览/资讯本身是单页，无需聚焦 */
+      var idx=+app.getAttribute('data-i')||0;
+      e.stopPropagation(); e.preventDefault();
+      window.__mxDeskInnerNav=false;
+      focusOpen(v,idx);
+    },true);
+  }
+
+  var back=$('#mx207Back'); if(back) back.onclick=function(e){ e.stopPropagation(); backToDesk(); };
+  var ov=$('#ov207Focus');
+  if(ov) ov.addEventListener('click',function(e){ if(e.target===ov) backToDesk(); });
+  window.MX207={ open:focusOpen, back:backToDesk };
+})();
+</script>
+<!-- ============ v207 END ============ -->
+
 </body>
 </html>
