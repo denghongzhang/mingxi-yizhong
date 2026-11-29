@@ -1220,6 +1220,22 @@
   #ovPetUp .up-msg{font-size:12.5px; color:#6b5a3e; line-height:1.6; position:relative; z-index:1;}
   #ovPetUp .up-close{margin-top:14px; position:relative; z-index:1;}
 
+  /* v201 · 降级安慰卡（能量回落掉级时，停留15秒） */
+  #ovPetDown{background:rgba(18,28,34,.72); backdrop-filter:blur(6px);}
+  #ovPetDown .down-card{position:relative; width:min(90vw,360px); text-align:center; padding:24px 20px 20px; border-radius:22px;
+    background:radial-gradient(120% 90% at 50% -10%,#f7fbff,#dfeaf2 70%,#c6d8e6); border:2px solid #7ba5c4;
+    box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 6px rgba(140,190,220,.22),inset 0 1px 0 #fff; animation:petUpIn .6s cubic-bezier(.2,1.4,.4,1) both;}
+  #ovPetDown .down-rays{position:absolute; inset:-40px; background:repeating-conic-gradient(from 0deg,rgba(140,190,220,.16) 0 12deg,transparent 12deg 24deg); animation:petSpin 12s linear infinite; pointer-events:none;}
+  #ovPetDown .down-emo{font-size:34px; position:relative; z-index:1;}
+  #ovPetDown .down-ava{width:120px; height:120px; margin:2px auto 6px; border-radius:50%; position:relative; z-index:1;
+    background:radial-gradient(circle,#fff,#eaf1f6); box-shadow:0 0 0 5px rgba(123,165,196,.5),0 0 24px rgba(140,190,220,.6);}
+  #ovPetDown .down-ava svg{width:100%; height:100%; display:block;}
+  #ovPetDown .down-title{font-size:17px; font-weight:900; color:#33617f; position:relative; z-index:1;}
+  #ovPetDown .down-name{font-size:25px; font-weight:900; color:#2d6b52; margin:4px 0; position:relative; z-index:1;}
+  #ovPetDown .down-msg{font-size:12.5px; color:#4a6070; line-height:1.6; position:relative; z-index:1;}
+  #ovPetDown .down-close{margin-top:14px; position:relative; z-index:1;}
+  #ovPetDown .down-cd{display:inline-block; margin-left:6px; font-size:11px; color:#7a95a8; font-weight:700;}
+
   /* ===================== v131 · 明溪物产矿区（萤石/金线莲/红豆杉） ===================== */
   :root{ --mxgz-a1:#e7f6ef; --mxgz-a2:#cdefdd; --mxgz-ac:#1b8a5e; --mxgz-ag:#0e5e3c;
          --mxgz-b1:#fcf3d6; --mxgz-b2:#f6e3a8; --mxgz-bc:#b8860b; --mxgz-bg:#8a6206;
@@ -2695,6 +2711,17 @@ header .h-row .fudi-seal:active{ transform:scale(.92); }
   <div class="up-name" id="petUpName">明溪杉王</div>
   <div class="up-msg" id="petUpMsg"></div>
   <button class="pet-go up-close" id="btnPetUpClose">继续成长 ✦</button>
+</div></div>
+
+<!-- v201 · 杉杉降级安慰卡 -->
+<div class="overlay" id="ovPetDown"><div class="down-card">
+  <div class="down-rays"></div>
+  <div class="down-emo">🍂</div>
+  <div class="down-ava" id="petDownAva"></div>
+  <div class="down-title">杉杉歇歇脚</div>
+  <div class="down-name" id="petDownName">红豆子</div>
+  <div class="down-msg" id="petDownMsg"></div>
+  <button class="pet-go down-close" id="btnPetDownClose">继续陪伴 ✦<span class="down-cd" id="petDownCd"></span></button>
 </div></div>
 
 <!-- 明溪美食（真实公开资料，来源随条标注） -->
@@ -7597,8 +7624,11 @@ document.getElementById('btnDevLoginClose').onclick=function(){ closeOv('ovDevLo
     if(go) go.onclick=function(){ try{closeOv('ovPet');}catch(e){} };
   }
   function petOpen(){ openOv('ovPet'); petRender(); }
+  /* v201 · 级别变化卡统一停留 15 秒；覆盖升级 + 降级两个方向 */
+  var LEVEL_CARD_MS=15000;
   function petCheckUp(prevIdx){
     var idx=petState().idx;
+    if(typeof prevIdx!=='number' || isNaN(prevIdx)) return;
     if(idx>prevIdx){
       try{
         var lv=MX_PET_LEVELS[idx];
@@ -7609,9 +7639,33 @@ document.getElementById('btnDevLoginClose').onclick=function(){ closeOv('ovDevLo
           msg.innerHTML=lv.desc+(ns?('<div class="pet-up-skills">新技能已生效：\n'+ns+'</div>'):''); }
         openOv('ovPetUp');
         if(window.SFX) { try{window.SFX.win&&window.SFX.win();}catch(e){} }
-        var t=setTimeout(function(){ try{closeOv('ovPetUp');}catch(e){} },4200);
+        var t=setTimeout(function(){ try{closeOv('ovPetUp');}catch(e){} },LEVEL_CARD_MS);
         var cb=document.getElementById('btnPetUpClose');
         if(cb) cb.onclick=function(){ clearTimeout(t); closeOv('ovPetUp'); };
+        if(document.getElementById('ovPet').classList.contains('show')) petRender();
+      }catch(e){}
+    } else if(idx<prevIdx){
+      /* v201 · 降级：能量自然回落导致掉级，诙谐安慰，停留15秒 */
+      try{
+        var lv=MX_PET_LEVELS[idx], prev=MX_PET_LEVELS[prevIdx];
+        var ava=document.getElementById('petDownAva'); if(ava) ava.innerHTML=petSVG(idx);
+        var nm=document.getElementById('petDownName'); if(nm) nm.textContent=lv.name;
+        var msg=document.getElementById('petDownMsg');
+        var downLines=[
+          '别慌，杉杉只是把力量收回根系歇一歇，攒够了再长回来～',
+          '这几天能量被天气"偷吃"啦，很快又能长回去，稳住！',
+          '退一步是为跳得更远，杉杉在土里悄悄攒劲儿呢。'
+        ];
+        if(msg) msg.innerHTML=(prev&&prev.name?('从 '+prev.name+' 回到 '+lv.name+'。'):'')+downLines[Math.floor(Math.random()*downLines.length)]
+          +'<div style="margin-top:6px;color:#7a95a8">闯关 / 充能即可让能量回升、再度进化 ✦</div>';
+        openOv('ovPetDown');
+        try{ if(window.SFX&&window.SFX.tap) window.SFX.tap(); }catch(e){}
+        var t2=setTimeout(function(){ try{closeOv('ovPetDown');}catch(e){} },LEVEL_CARD_MS);
+        /* 倒计时数字 */
+        var cd=document.getElementById('petDownCd'), left=LEVEL_CARD_MS/1000;
+        if(cd){ cd.textContent=left+'s'; window.__mxDownCd=setInterval(function(){ left--; if(left<=0){clearInterval(window.__mxDownCd);cd.textContent='';}else cd.textContent=left+'s'; },1000); }
+        var cb2=document.getElementById('btnPetDownClose');
+        if(cb2) cb2.onclick=function(){ clearTimeout(t2); if(window.__mxDownCd) clearInterval(window.__mxDownCd); closeOv('ovPetDown'); };
         if(document.getElementById('ovPet').classList.contains('show')) petRender();
       }catch(e){}
     }
@@ -7651,6 +7705,7 @@ document.getElementById('btnDevLoginClose').onclick=function(){ closeOv('ovDevLo
   /* 事件绑定 */
   var bp=document.getElementById('btnPet'); if(bp) bp.onclick=function(){ closeOv('ovMore'); petOpen(); };
   var bc=document.getElementById('btnPetUpClose'); if(bc) bc.onclick=function(){ closeOv('ovPetUp'); };
+  var bcd=document.getElementById('btnPetDownClose'); if(bcd) bcd.onclick=function(){ closeOv('ovPetDown'); };
   /* 关闭 ovPet：点击遮罩空白处 */
   var op=document.getElementById('ovPet');
   if(op) op.addEventListener('click',function(e){ if(e.target===op) closeOv('ovPet'); });
@@ -7658,7 +7713,10 @@ document.getElementById('btnDevLoginClose').onclick=function(){ closeOv('ovDevLo
   /* 供控制台/测试调用 */
   window.MX_PET={ levels:MX_PET_LEVELS, state:petState, svg:petSVG, render:petRender, open:petOpen,
     fx:getFx, fxLabel:fxLabel,
-    setEnergy:function(n){ saveState('mx_pet_score',n); petRender(); } };
+    setEnergy:function(n){ var _p=petState().idx; saveState('mx_pet_score',n); petRender();
+      /* v201 · 所有能量写入(衰减/祝福/充能)统一检测掉级：升级由 addScore/chargeUpCinema 负责，这里只补降级 */
+      try{ if(petState().idx < _p){ setTimeout(function(){ petCheckUp(_p); },60); } }catch(e){}
+    } };
 
   /* v154 · 跨玩法成长反馈：把「传统游戏 / 洞天福地」这两套独立计分接入杉杉加成体系。
      原本这两个模块的得分只进各自的排行榜/福气，不与杉杉成长发生关系；现在结算时按其本局得分
@@ -8117,7 +8175,8 @@ document.getElementById('btnDevLoginClose').onclick=function(){ closeOv('ovDevLo
     try{ if(window.SFX) SFX.win(); }catch(e){}
     try{ if(navigator.vibrate) navigator.vibrate([18,40,18]); }catch(e){}
     clearTimeout(ov._t);
-    ov._t=setTimeout(function(){ ov.classList.remove('show'); }, 5200);
+    /* v201 · 充能升级卡停留 15 秒 */
+    ov._t=setTimeout(function(){ ov.classList.remove('show'); }, 15000);
   }
 
   /* ===== 天气说明卡（点胶囊展开） ===== */
