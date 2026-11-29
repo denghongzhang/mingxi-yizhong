@@ -3341,7 +3341,7 @@ function loadState(key, fallback){ try{ const v=localStorage.getItem(key); retur
 function saveState(key, value){ try{ if(value===undefined||value===null) localStorage.removeItem(key); else if(typeof value==='object'&&value!==null) localStorage.setItem(key, JSON.stringify(value)); else localStorage.setItem(key, String(value)); }catch(e){} }
 function loadCleared(){ try{ return new Set(JSON.parse(loadState('fafu_llk_cleared','[]'))); }catch(e){ return new Set(); } }
 function saveCleared(){ saveState('fafu_llk_cleared', [...clearedSet]); }
-function loadVoiceOn(){ const v=loadState('fafu_llk_voice',null); return v===null?null:(v!=='0'); }
+function loadVoiceOn(){ const v=loadState('fafu_llk_voice',null); return v!=='0'; } /* v196：语音默认开启，首次不再询问 */
 function saveVoiceOn(){ saveState('fafu_llk_voice', voiceOn?'1':'0'); }
 function saveSfxOn(){ saveState('fafu_llk_sfx', sfxOn?'1':'0'); }
 
@@ -5920,16 +5920,16 @@ function runOnboard(){
   _obIdx=0; const layer=document.getElementById('obLayer'); if(!layer) return;
   layer.classList.add('show'); _obRender();
 }
-function _obFinish(){ const l=document.getElementById('obLayer'); if(l) l.classList.remove('show'); _obClearSpot(); saveState('fafu_onboard','1'); askVoice(); }
+function _obFinish(){ const l=document.getElementById('obLayer'); if(l) l.classList.remove('show'); _obClearSpot(); saveState('fafu_onboard','1'); /* v196：语音默认开启，不再弹询问窗 */ }
 document.getElementById('obNext').onclick=()=>{ if(_obIdx<_ONB_STEPS.length-1){ _obIdx++; _obRender(); } else _obFinish(); };
 document.getElementById('obPrev').onclick=()=>{ if(_obIdx>0){ _obIdx--; _obRender(); } };
 document.getElementById('obSkip').onclick=_obFinish;
-/* 首次启动语音询问：仅在用户尚未作出语音选择时弹出 */
-function askVoice(){ const o=document.getElementById('ovVoiceAsk'); if(o && voiceOn===null) o.classList.add('show'); }
+/* v196：语音默认开启，不再弹询问窗（保留函数以兼容其它调用点） */
+function askVoice(){ /* 默认开启，无需询问 */ }
 document.getElementById('btnVoiceYes').onclick=()=>{ voiceOn=true; saveVoiceOn(); const vb=document.getElementById('btnVoice'); if(vb){ vb.textContent='🔊语音'; vb.classList.remove('mute'); } document.getElementById('ovVoiceAsk').classList.remove('show'); };
 document.getElementById('btnVoiceNo').onclick=()=>{ voiceOn=false; saveVoiceOn(); const vb=document.getElementById('btnVoice'); if(vb){ vb.textContent='🔇语音'; vb.classList.add('mute'); } document.getElementById('ovVoiceAsk').classList.remove('show'); };
 if(!loadState('fafu_onboard',null)){ setTimeout(runOnboard, 700); }
-else { setTimeout(askVoice, 900); }   /* 老用户若从未设定语音偏好，回到首页后再询问一次 */
+/* v196：语音默认开启，移除对老用户的二次询问 */
   /* ============ 节气·四季氛围（真实公开资料：二十四节气 + 七十二候） ============ */
 /* 节气公历日期为常年平均（约±1天）；三候出自《月令七十二候集解》传统物候。非虚构、非校史内容，仅供时间氛围。 */
 const SOLAR_TERMS = [
@@ -16202,8 +16202,8 @@ function setScale(v){
 function renderMascot(){
   if(!el) return;
   body.innerHTML=(window.MX_PET&&window.MX_PET.svg)?window.MX_PET.svg(curLevelIdx()):'<svg viewBox="0 0 100 90"><text x="50" y="55" font-size="50" text-anchor="middle">🌲</text></svg>';
-  var L=(window.MX_PET&&window.MX_PET.levels)||[]; var idx=curLevelIdx();
-  $('#rmLv').textContent='Lv.'+(idx+1)+' '+(L[idx]&&L[idx].name?L[idx].name:'杉杉');
+  /* v196：杉杉形象下方文字固定为「杉杉助理」 */
+  $('#rmLv').textContent='杉杉助理';
 }
 
 /* ==================== 二、主动互动对话 ==================== */
@@ -17082,8 +17082,9 @@ try{ if(window.MX_ROAM){
   window.MX_ROAM.refreshMascot=function(){
     try{ var body=document.querySelector('#mxRoam .rm-body');
       if(body && window.MX_PET && window.MX_PET.svg) body.innerHTML=window.MX_PET.svg(levelIdx());
-      var lv=document.getElementById('rmLv'); var L=(window.MX_PET&&window.MX_PET.levels)||[];
-      if(lv) lv.textContent='Lv.'+(levelIdx()+1)+' '+(L[levelIdx()]&&L[levelIdx()].name?L[levelIdx()].name:'杉杉');
+      /* v196：杉杉形象下方文字固定为「杉杉助理」 */
+      var lv=document.getElementById('rmLv');
+      if(lv) lv.textContent='杉杉助理';
     }catch(e){}
   };
 } }catch(e){}
@@ -17893,5 +17894,153 @@ window.MX_192={ parade:runParade, stop:stopParade, zoom:stepZoom, jokes:JOKES };
 
 
 
+<!-- ============ v196 BEGIN: 杉杉桌面(手机桌面图标式助理首页) ============ -->
+<style id="mx196css">
+#ovDesk{z-index:125;}
+#ovDesk .panel{max-width:none;width:100vw;height:100vh;max-height:100vh;border-radius:0;margin:0;padding:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#f6faf0,#eef5e6);}
+.dsk-top{padding:14px 14px 8px;text-align:center;background:linear-gradient(135deg,#eef7df,#dceec7);border-bottom:2px solid #cfe0ae;position:relative;flex:0 0 auto;}
+.dsk-top h2{margin:0;font-family:serif;font-size:20px;color:#1e4a2c;}
+.dsk-top h2 .dsk-mascot{font-size:26px;vertical-align:middle;margin-right:6px;}
+.dsk-top .dsk-sub{font-size:11px;color:#6b8f57;margin-top:2px;}
+.dsk-close{position:absolute;right:12px;top:12px;width:34px;height:34px;border:none;border-radius:50%;background:#ffffffcc;color:#3a6b2f;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 1px 5px rgba(60,90,40,.2);}
+.dsk-tabs{display:flex;gap:6px;padding:9px 12px 4px;flex:0 0 auto;}
+.dsk-tab{flex:1;padding:9px 3px;border:2px solid #cfe3b6;border-radius:11px;background:#f7fbf0;font-size:13px;font-weight:800;color:#3d6b2c;cursor:pointer;transition:.15s;}
+.dsk-tab.on{background:linear-gradient(135deg,#5aa34a,#3a7a2c);color:#fff;border-color:#3a7a2c;}
+.dsk-body{flex:1 1 auto;overflow-y:auto;padding:8px 12px 16px;}
+.dsk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px 7px;}
+.dsk-app{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px 7px;border:2px solid #d7e7c4;border-radius:14px;background:linear-gradient(135deg,#fffef9,#f5faed);cursor:pointer;box-shadow:0 2px 7px rgba(70,110,50,.08);transition:.12s;user-select:none;}
+.dsk-app:active{transform:scale(.93);}
+.dsk-app .dsk-ico{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#eaf5d8,#d8ecc0);display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:inset 0 0 0 1px #cfe0ae;}
+.dsk-app .dsk-nm{font-size:11px;font-weight:700;color:#2f5a30;text-align:center;line-height:1.25;word-break:break-all;max-width:100%;}
+.dsk-more{display:block;width:100%;margin:12px auto 4px;padding:9px;border:2px dashed #bcd39a;border-radius:11px;background:#f7fbf0;color:#3d6b2c;font-size:13px;font-weight:800;cursor:pointer;}
+.dsk-hidden{display:none;}
+.dsk-hint{text-align:center;font-size:10.5px;color:#93a486;margin-top:12px;line-height:1.6;}
+.dsk-entry{display:inline-block;margin-left:8px;padding:3px 10px;border:2px solid #9dbd74;border-radius:9px;background:#fffdf4;color:#3a6b2f;font-size:12px;font-weight:800;cursor:pointer;vertical-align:middle;}
+</style>
+<div class="overlay" id="ovDesk"><div class="panel">
+  <div class="dsk-top">
+    <button class="dsk-close" id="dskClose">✕</button>
+    <h2><span class="dsk-mascot">🌲</span>杉杉桌面</h2>
+    <div class="dsk-sub">生活 · 工作 · 工具 —— 每天离不开的桌面小工具</div>
+  </div>
+  <div class="dsk-tabs">
+    <div class="dsk-tab on" data-v="life">🏠 生活</div>
+    <div class="dsk-tab" data-v="work">💼 工作</div>
+    <div class="dsk-tab" data-v="box">🧰 工具</div>
+  </div>
+  <div class="dsk-body" id="dskBody"></div>
+</div></div>
+<script id="mx196js">
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s);}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  var DEFAULT_N=9;
+  /* 生活/工作助理功能清单（与面板内卡片一一对应，idx 用于滚动定位） */
+  var LIFE=[['📖','每日一言'],['🌤️','天气管家'],['⏱️','专注番茄钟'],['✅','待办清单'],['💧','喝水打卡'],['🎲','决策骰子'],['💡','明溪冷知识'],['🎈','心情打气'],['📅','重要日子']];
+  var WORK=[['✅','工作任务'],['⏱️','专注计时'],['📝','会议纪要'],['✉️','措辞助手'],['🎯','任务排序'],['💡','效率贴士'],['📖','职场箴言'],['🔍','每日复盘'],['📚','技能清单'],['🎈','工作打气'],['🏆','成就墙'],['🧭','职场心法']];
+  var BOXCATS=[['life','🏠生活'],['work','💼工作'],['other','🧩其他']];
+
+  function gotoApp(panel,cat,idx){
+    try{ if(typeof closeOv==='function') closeOv('ovDesk'); else $('#ovDesk').classList.remove('show'); }catch(e){ $('#ovDesk').classList.remove('show'); }
+    var openFn=function(){
+      try{
+        if(panel==='ovAsst'||panel==='ovWork'){ if(typeof openOv==='function') openOv(panel); else document.getElementById(panel).classList.add('show'); }
+        else if(panel==='ovBox'&&window.MX_BOX){ window.MX_BOX.open(cat); }
+      }catch(e){}
+      setTimeout(function(){
+        var host = panel==='ovBox' ? ({life:'#bxViewLife',work:'#bxViewWork',other:'#bxViewOther'}[cat]) : ('#'+panel);
+        var sel = panel==='ovBox' ? '.bx-card' : (panel==='ovWork'?'.wk-card':'.mx179-card');
+        var cards=$$(sel, $(host));
+        var c=cards[idx];
+        if(c){
+          try{ c.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
+          c.style.outline='2px solid #e0a83a'; c.style.outlineOffset='2px';
+          setTimeout(function(){ c.style.outline=''; c.style.outlineOffset=''; },2600);
+        }
+      },260);
+    };
+    openFn();
+  }
+
+  function appHtml(list,panel,cat){
+    var h='<div class="dsk-grid">';
+    list.forEach(function(it,i){
+      var hide=i>=DEFAULT_N?' dsk-hidden':'';
+      h+='<div class="dsk-app'+hide+'" data-i="'+i+'"><div class="dsk-ico">'+it[0]+'</div><div class="dsk-nm">'+it[1]+'</div></div>';
+    });
+    h+='</div>';
+    if(list.length>DEFAULT_N){
+      h+='<button class="dsk-more" data-open="1">＋ 展开更多（'+(list.length-DEFAULT_N)+' 项可选）</button>';
+    }
+    return h;
+  }
+
+  function renderDesktop(which){
+    var which=which||'life', body=$('#dskBody'); if(!body) return;
+    var list=[],panel,cat;
+    if(which==='life'){ list=LIFE; panel='ovAsst'; cat=null; }
+    else if(which==='work'){ list=WORK; panel='ovWork'; cat=null; }
+    else{
+      /* 工具tab：把百宝箱三类合并成一个网格 */
+      var tools=window.MX_BOX&&window.MX_BOX.tools;
+      list=[];
+      if(tools){
+        BOXCATS.forEach(function(bc){
+          (tools[bc[0]]||[]).forEach(function(t){ list.push([t.ic,t.name,bc[0]]); });
+        });
+      } else { list=[['🧰','工具箱']]; }
+      panel='ovBox';
+    }
+    var h=appHtml(list,panel,cat)+'<div class="dsk-hint">点图标进入功能 · 每类默认 9 项，其余可展开选择</div>';
+    body.innerHTML=h;
+    $$('.dsk-app',body).forEach(function(el){
+      el.onclick=function(){
+        var i=+el.getAttribute('data-i');
+        if(which==='box'){ var it=list[i]; gotoApp('ovBox',it[2]||'life',i % 9); }
+        else gotoApp(panel,cat,i);
+      };
+    });
+    var more=$('.dsk-more',body);
+    if(more) more.onclick=function(){
+      $$('.dsk-app.dsk-hidden',body).forEach(function(el){ el.classList.remove('dsk-hidden'); });
+      more.textContent='已展开全部 '+list.length+' 项'; more.disabled=true; more.style.opacity='.6';
+    };
+  }
+
+  function openDesk(){
+    $$('.dsk-tab').forEach(function(t){ t.classList.toggle('on',t.dataset.v==='life'); });
+    renderDesktop('life');
+    if(typeof openOv==='function') openOv('ovDesk'); else document.getElementById('ovDesk').classList.add('show');
+  }
+  window.MX_DESK={ open:openDesk, render:renderDesktop };
+
+  /* 绑定 tab / 关闭 */
+  var t=setInterval(function(){
+    if(!$('#ovDesk')) return; clearInterval(t);
+    $('#dskClose').onclick=function(){ try{closeOv('ovDesk');}catch(e){ $('#ovDesk').classList.remove('show'); } };
+    $('#ovDesk').addEventListener('click',function(e){ if(e.target===$('#ovDesk')){ try{closeOv('ovDesk');}catch(e){ this.classList.remove('show'); } } });
+    $$('.dsk-tab').forEach(function(tab){ tab.onclick=function(){
+      $$('.dsk-tab').forEach(function(x){ x.classList.remove('on'); });
+      tab.classList.add('on'); renderDesktop(tab.dataset.v);
+    }; });
+  },200);
+
+  /* 在三个助理面板顶部注入「桌面」入口按钮 */
+  var inj=setInterval(function(){
+    var pairs=[['#ovAsst .mx179-head','life'],['#ovWork .wk-head','work'],['#ovBox .bx-head','box']];
+    var done=0;
+    pairs.forEach(function(p){
+      var head=$(p[0]); if(!head||head.querySelector('.dsk-entry')) return;
+      var b=document.createElement('button'); b.className='dsk-entry'; b.textContent='📱桌面';
+      b.onclick=function(e){ e.stopPropagation(); openDesk(); };
+      head.appendChild(b); done++;
+    });
+    if(done===0&&$('#ovBox .bx-head')) clearInterval(inj);
+  },600);
+  setTimeout(function(){ clearInterval(inj); },15000);
+})();
+</script>
+<!-- ============ v196 END ============ -->
 </body>
 </html>
