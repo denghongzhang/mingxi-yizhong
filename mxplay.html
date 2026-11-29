@@ -17982,7 +17982,7 @@ window.MX_192={ parade:runParade, stop:stopParade, zoom:stepZoom, jokes:JOKES };
   <div class="dsk-top">
     <button class="dsk-close" id="dskClose">✕</button>
     <h2><span class="dsk-mascot">🌲</span>杉杉陪伴桌面</h2>
-    <div class="dsk-sub">生活 · 工作 · 工具 —— 每天离不开的桌面小工具</div>
+    <div class="dsk-sub">生活 · 工作 · 资讯 —— 每天离不开的桌面小工具</div>
   </div>
   <div class="dsk-tabs">
     <div class="dsk-tab on" data-v="life">🏠 生活</div>
@@ -18968,6 +18968,47 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 })();
 </script>
 <!-- ============ v204 END ============ -->
+
+
+<!-- ============ v205 BEGIN: 取消百宝箱入口（陪伴桌面「工具」tab + 助理面板百宝箱入口条 + 助理旁百宝箱按键） ============ -->
+<style id="mx205css">
+  /* 陪伴桌面：取消「🧰 工具」tab（百宝箱合并视图） */
+  #ovDesk .dsk-tab[data-v="box"]{display:none!important;}
+  /* 助理标签旁的百宝箱圆按钮（rmVoiceBtn，点击打开百宝箱其他tab） */
+  #mxRoam #rmVoiceBtn{display:none!important;}
+  /* 生活/工作助理面板里的「杉杉百宝箱·上新」入口条 */
+  #ovAsst #mx187BoxEntry,#ovWork #mx187BoxEntryW,#mx187BoxEntry,#mx187BoxEntryW{display:none!important;}
+</style>
+<script id="mx205js">
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s);}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  function clear(){
+    /* 1) 移除助理/工作面板的百宝箱入口条（injectEntries 会反复注入，持续删除） */
+    ['mx187BoxEntry','mx187BoxEntryW'].forEach(function(id){
+      var e=document.getElementById(id); if(e) e.parentNode&&e.parentNode.removeChild(e);
+    });
+    /* 2) 助理旁的百宝箱圆按钮：解除点击、隐藏 */
+    var v=document.getElementById('rmVoiceBtn');
+    if(v){ v.onclick=function(e){ e.stopPropagation(); }; v.style.display='none'; }
+    /* 3) 桌面「工具」tab：解除点击、隐藏 */
+    var bt=$('#ovDesk .dsk-tab[data-v="box"]');
+    if(bt){ bt.onclick=function(e){ e.stopPropagation(); }; bt.style.display='none'; }
+    /* 4) 若桌面正停留在工具(box)视图，自动切回生活 */
+    var on=$('#ovDesk .dsk-tab.on');
+    if(on && on.dataset.v==='box' && window.MX_DESK && window.MX_DESK.render){
+      var life=$('#ovDesk .dsk-tab[data-v="life"]');
+      if(life){ life.click(); }
+    }
+  }
+  clear();
+  /* injectEntries 每 500ms 注入一次（约 20s），用轮询持续清除；CSS 隐藏永久生效 */
+  var t=setInterval(clear,350);
+  setTimeout(function(){ clearInterval(t); },26000);
+})();
+</script>
+<!-- ============ v205 END ============ -->
 
 </body>
 </html>
