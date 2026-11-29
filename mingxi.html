@@ -16195,15 +16195,15 @@ function buildRoam(){
   window.addEventListener('resize',function(){ clampPos(); applyTransform(); });
 }
 function setScale(v){
-  roam.scale=Math.max(0.65,Math.min(1.7,Math.round(v*100)/100));
+  roam.scale=Math.max(0.65,Math.min(2.2,Math.round(v*100)/100));
   clampPos(); applyTransform(); persist();
   showHint('杉杉大小 '+Math.round(roam.scale*100)+'%');
 }
 function renderMascot(){
   if(!el) return;
   body.innerHTML=(window.MX_PET&&window.MX_PET.svg)?window.MX_PET.svg(curLevelIdx()):'<svg viewBox="0 0 100 90"><text x="50" y="55" font-size="50" text-anchor="middle">🌲</text></svg>';
-  /* v196：杉杉形象下方文字固定为「杉杉助理」 */
-  $('#rmLv').textContent='杉杉助理';
+  /* v196：杉杉形象下方文字固定为「杉杉陪伴助理」 */
+  $('#rmLv').textContent='杉杉陪伴助理';
 }
 
 /* ==================== 二、主动互动对话 ==================== */
@@ -17082,9 +17082,9 @@ try{ if(window.MX_ROAM){
   window.MX_ROAM.refreshMascot=function(){
     try{ var body=document.querySelector('#mxRoam .rm-body');
       if(body && window.MX_PET && window.MX_PET.svg) body.innerHTML=window.MX_PET.svg(levelIdx());
-      /* v196：杉杉形象下方文字固定为「杉杉助理」 */
+      /* v196：杉杉形象下方文字固定为「杉杉陪伴助理」 */
       var lv=document.getElementById('rmLv');
-      if(lv) lv.textContent='杉杉助理';
+      if(lv) lv.textContent='杉杉陪伴助理';
     }catch(e){}
   };
 } }catch(e){}
@@ -17701,7 +17701,7 @@ function ensureHandle(){
 function stepZoom(){
   try{
     var st=window.MX_ROAM&&window.MX_ROAM.state?window.MX_ROAM.state():{scale:1};
-    var nx=st.scale>=1.25?0.75:(Math.round((st.scale+0.18)*100)/100);
+    var nx=st.scale>=2.1?0.75:(Math.round((st.scale+0.3)*100)/100);
     if(window.MX_ROAM&&window.MX_ROAM.scale) window.MX_ROAM.scale(nx);
     showToast('杉杉大小 '+Math.round(nx*100)+'%');
   }catch(e){}
@@ -17728,7 +17728,7 @@ function bindZoom(){
     if(e.touches.length===2&&pinchStart>0){
       var a=e.touches[0],b=e.touches[1];
       var d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-      var nx=clamp(Math.round(pinchScale*(d/pinchStart)*100)/100,0.65,1.5);
+      var nx=clamp(Math.round(pinchScale*(d/pinchStart)*100)/100,0.65,2.2);
       if(window.MX_ROAM&&window.MX_ROAM.scale) window.MX_ROAM.scale(nx);
       e.preventDefault();
     }
@@ -17920,7 +17920,7 @@ window.MX_192={ parade:runParade, stop:stopParade, zoom:stepZoom, jokes:JOKES };
 <div class="overlay" id="ovDesk"><div class="panel">
   <div class="dsk-top">
     <button class="dsk-close" id="dskClose">✕</button>
-    <h2><span class="dsk-mascot">🌲</span>杉杉桌面</h2>
+    <h2><span class="dsk-mascot">🌲</span>杉杉陪伴桌面</h2>
     <div class="dsk-sub">生活 · 工作 · 工具 —— 每天离不开的桌面小工具</div>
   </div>
   <div class="dsk-tabs">
@@ -18032,7 +18032,7 @@ window.MX_192={ parade:runParade, stop:stopParade, zoom:stepZoom, jokes:JOKES };
     var done=0;
     pairs.forEach(function(p){
       var head=$(p[0]); if(!head||head.querySelector('.dsk-entry')) return;
-      var b=document.createElement('button'); b.className='dsk-entry'; b.textContent='📱桌面';
+      var b=document.createElement('button'); b.className='dsk-entry'; b.textContent='📱杉杉陪伴桌面';
       b.onclick=function(e){ e.stopPropagation(); openDesk(); };
       head.appendChild(b); done++;
     });
@@ -18042,5 +18042,407 @@ window.MX_192={ parade:runParade, stop:stopParade, zoom:stepZoom, jokes:JOKES };
 })();
 </script>
 <!-- ============ v196 END ============ -->
+<!-- ============ v197 BEGIN: 杉杉陪伴桌面/陪伴助理 + 整点基地剧场 + 导览页 + 成长日记 ============ -->
+<style id="mx197css">
+/* ===== ① 桌面标题精修醒目 ===== */
+#ovDesk .dsk-top h2{font-size:26px!important;letter-spacing:3px;font-weight:900!important;
+  background:linear-gradient(180deg,#2f7d3f 0%,#1c5a2c 55%,#123f20 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;
+  filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 7px rgba(28,90,44,.35));
+  animation:mx197TitleGlow 2.6s ease-in-out infinite;}
+#ovDesk .dsk-top h2 .dsk-mascot{-webkit-text-fill-color:initial;font-size:30px;filter:drop-shadow(0 2px 4px rgba(30,90,40,.4));}
+@keyframes mx197TitleGlow{0%,100%{filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 7px rgba(28,90,44,.35));}
+  50%{filter:drop-shadow(0 2px 0 rgba(255,255,255,.95)) drop-shadow(0 4px 12px rgba(38,140,66,.6));}}
+#ovDesk .dsk-top .dsk-sub{font-size:12.5px!important;font-weight:800!important;color:#3a6b2f!important;
+  background:linear-gradient(90deg,#eef7df,#fffdf4,#eef7df);border-radius:20px;padding:3px 12px;display:inline-block;}
+/* ===== ② 百宝箱内「杉杉陪伴桌面」入口按钮醒目 ===== */
+.dsk-entry{font-size:12.5px!important;font-weight:900!important;letter-spacing:.5px;
+  background:linear-gradient(135deg,#5aa34a,#2f6d38)!important;color:#fff!important;border-color:#245a2c!important;
+  box-shadow:0 2px 7px rgba(40,100,50,.35),inset 0 1px 0 rgba(255,255,255,.4)!important;
+  animation:mx197EntryPulse 2.4s ease-in-out infinite;}
+@keyframes mx197EntryPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+
+/* ===== ③ 杉杉陪伴助理：文字 + 两侧控制键 ===== */
+#mxRoam .rm-lv{font-size:11px!important;padding:2px 9px!important;letter-spacing:1px;
+  background:linear-gradient(135deg,#2f7d3f,#17532a)!important;border-color:#ffe9a8!important;
+  box-shadow:0 2px 8px rgba(30,80,40,.5),inset 0 1px 0 rgba(255,255,255,.35);}
+/* 自建控制条：文字居中，缩放键在左、链接键在右（都在「杉杉陪伴助理」两边） */
+.mx197-ctrlbar{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:3px;z-index:8;white-space:nowrap;}
+.mx197-ctrlbar .mx197-k{width:22px;height:22px;border-radius:7px;border:1.5px solid #fff;
+  background:linear-gradient(135deg,#4a9a5c,#2c6b3a);color:#fff;font-size:13px;font-weight:900;line-height:19px;
+  text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(30,70,40,.35);padding:0;flex:0 0 auto;}
+.mx197-ctrlbar .mx197-k:active{transform:scale(.88);}
+.mx197-ctrlbar .mx197-k.link{background:linear-gradient(135deg,#e0a83a,#b8801c);border-color:#fff3c0;font-size:12px;}
+/* 原文字标签改为控制条中间的 flex 项 */
+#mxRoam .rm-lv{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;flex:0 0 auto;}
+#mxRoam.mx192-parade .mx197-ctrlbar{display:none!important;}
+
+/* ===== ④ 巡场浮在所有界面最前端 ===== */
+#mxRoam.mx192-parade{z-index:999980!important;}
+.mx193-report{z-index:999981!important;}
+/* 整点成长基地全屏剧场 */
+.mx197-hourshow{position:fixed;inset:0;z-index:999990;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,rgba(30,60,40,.55),rgba(8,16,10,.92) 70%);backdrop-filter:blur(3px);padding:16px;}
+.mx197-hourshow.show{display:flex;animation:mx197HSIn .5s ease both;}
+@keyframes mx197HSIn{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:none;}}
+.mx197-hs-card{position:relative;width:100%;max-width:460px;max-height:92vh;overflow:hidden;border-radius:20px;
+  background:linear-gradient(165deg,#fffdf2,#f2f8e6);border:3px solid #d9b24e;
+  box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 40px rgba(255,206,92,.35),inset 0 0 0 2px rgba(255,245,205,.7);}
+.mx197-hs-hd{padding:10px 14px;text-align:center;background:linear-gradient(135deg,#2f7d3f,#17532a);
+  color:#fff;font-weight:900;font-size:15px;letter-spacing:1px;text-shadow:0 1px 3px rgba(0,0,0,.35);}
+.mx197-hs-hd small{display:block;font-size:10.5px;font-weight:600;color:#d8f0c8;margin-top:2px;letter-spacing:.5px;}
+.mx197-hs-scene{position:relative;margin:10px 12px 0;border-radius:14px;overflow:hidden;
+  border:2px solid rgba(224,183,74,.8);box-shadow:0 8px 22px rgba(30,60,40,.35),inset 0 0 0 2px rgba(255,245,205,.5);}
+.mx197-hs-scene img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;
+  animation:mx197BaseFloat 10s ease-in-out infinite alternate;}
+@keyframes mx197BaseFloat{0%{transform:scale(1.04) rotateX(2deg);}100%{transform:scale(1.11) rotateX(-2deg) translateY(-4px);}}
+.mx197-hs-scene::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -10%,rgba(255,242,186,.35),transparent 55%),
+    linear-gradient(105deg,transparent 35%,rgba(255,246,204,.16) 50%,transparent 65%);
+  background-size:100% 100%,240% 100%;animation:mx197Sweep 5s linear infinite;}
+@keyframes mx197Sweep{0%{background-position:0 0,180% 0;}100%{background-position:0 0,-80% 0;}}
+.mx197-hs-lv{position:absolute;left:10px;bottom:9px;z-index:2;background:linear-gradient(135deg,#e0a83a,#a8761a);
+  color:#fff;font-weight:900;font-size:12px;padding:3px 11px;border-radius:20px;border:1.5px solid #fff3c0;
+  text-shadow:0 1px 2px rgba(0,0,0,.3);}
+.mx197-hs-body{padding:8px 14px 12px;}
+.mx197-hs-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4b6b3a;font-weight:800;margin:5px 0;}
+.mx197-hs-row b{color:#a8761a;}
+.mx197-bar{height:12px;border-radius:8px;background:#e6efd6;overflow:hidden;border:1px solid #cfe0ae;margin:2px 0 6px;}
+.mx197-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7cc356,#3f8f3a);}
+.mx197-hs-talk{position:relative;margin-top:8px;padding:10px 12px;border-radius:12px;
+  background:linear-gradient(135deg,#fff8e0,#f6e8c4);border:2px solid #e0b64e;
+  font-size:14px;font-weight:800;line-height:1.6;color:#7a4a16;min-height:52px;}
+.mx197-hs-talk b{color:#b8801c;}
+.mx197-hs-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;}
+.mx197-hs-ft .mx197-cd{font-size:11px;color:#6b8f57;font-weight:700;}
+.mx197-hs-btn{padding:7px 12px;border:none;border-radius:10px;cursor:pointer;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,#e0a83a,#b8801c);color:#fff;box-shadow:0 2px 6px rgba(160,110,20,.3);}
+.mx197-hs-btn.ghost{background:#fff8e6;color:#8a6a24;border:1.5px solid #d8b96a;box-shadow:none;}
+.mx197-hs-pet{position:absolute;right:14px;top:44px;width:56px;height:56px;z-index:3;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));}
+
+/* ===== ⑤ 导览页（游戏简介 + 功能页概述 + 默认页选择） ===== */
+.mx197-intro{padding:2px 2px 8px;}
+.mx197-sec{margin:0 0 12px;}
+.mx197-sec h3{margin:0 0 6px;font-size:14px;color:#1e5a30;font-weight:900;display:flex;align-items:center;gap:6px;}
+.mx197-sec h3::before{content:'';width:4px;height:15px;border-radius:3px;background:linear-gradient(#7cc356,#2f7d3f);}
+.mx197-para{font-size:12.5px;line-height:1.85;color:#3a5a30;background:linear-gradient(135deg,#fffdf4,#f5faec);
+  border:2px solid #dbe9c4;border-radius:12px;padding:10px 12px;font-weight:600;}
+.mx197-para em{font-style:normal;color:#a8761a;font-weight:900;}
+.mx197-pages{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
+.mx197-pg{background:linear-gradient(135deg,#fffef9,#f3f9ea);border:2px solid #d7e7c4;border-radius:13px;
+  padding:9px 10px;box-shadow:0 2px 7px rgba(70,110,50,.08);}
+.mx197-pg .t{font-size:13px;font-weight:900;color:#2f6d38;margin-bottom:3px;}
+.mx197-pg .d{font-size:11px;line-height:1.55;color:#58702f;font-weight:600;}
+.mx197-pg .u{font-size:10.5px;color:#8a7338;margin-top:4px;}
+.mx197-pg button{margin-top:6px;width:100%;padding:5px;border:none;border-radius:8px;cursor:pointer;
+  background:linear-gradient(135deg,#5aa34a,#2f6d38);color:#fff;font-size:11.5px;font-weight:800;}
+.mx197-def{background:linear-gradient(135deg,#fff9e8,#f4ead0);border:2px solid #e2c477;border-radius:13px;padding:10px 12px;}
+.mx197-def .hint{font-size:11px;color:#8a6a24;margin-bottom:6px;font-weight:700;}
+.mx197-opts{display:flex;flex-wrap:wrap;gap:6px;}
+.mx197-opt{padding:6px 10px;border:2px solid #d8b96a;border-radius:10px;background:#fff8e6;
+  color:#7a5b1e;font-size:11.5px;font-weight:800;cursor:pointer;}
+.mx197-opt.on{background:linear-gradient(135deg,#3a7a2c,#245a2c);color:#fff;border-color:#245a2c;}
+.mx197-say{padding:7px 14px;border:none;border-radius:10px;cursor:pointer;margin-top:8px;
+  background:linear-gradient(135deg,#e0a83a,#b8801c);color:#fff;font-size:12px;font-weight:800;}
+.mx197-navtab{background:linear-gradient(135deg,#e8a92e,#c1851f)!important;color:#fff!important;border-color:#a8761a!important;}
+
+/* ===== ⑥ 成长中心基地精修 + 每日成长日记 ===== */
+#ovPet .pet-base{border:2px solid rgba(224,183,74,.85)!important;
+  box-shadow:0 10px 30px rgba(30,50,36,.5),0 0 24px rgba(255,196,80,.3),inset 0 0 0 2px rgba(255,240,196,.45)!important;}
+#ovPet .pet-base .pb-scene img{filter:saturate(1.08) contrast(1.04) drop-shadow(0 0 6px rgba(255,214,102,.35));}
+.mx197-diary{margin:12px 12px 4px;border:2px solid #cfe0ae;border-radius:14px;overflow:hidden;
+  background:linear-gradient(160deg,#fbfdf6,#eef6e2);}
+.mx197-diary .dh{padding:8px 12px;background:linear-gradient(135deg,#3a7a2c,#245a2c);color:#fff;
+  font-size:13.5px;font-weight:900;letter-spacing:.5px;display:flex;align-items:center;justify-content:space-between;}
+.mx197-diary .dh small{font-size:10px;font-weight:600;color:#d8f0c8;}
+.mx197-diary .dl{padding:8px 12px 11px;}
+.mx197-drow{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #d5e3c2;}
+.mx197-drow:last-child{border-bottom:none;}
+.mx197-drow .dt{flex:0 0 62px;font-size:10.5px;color:#8a7338;font-weight:800;}
+.mx197-drow .dc{flex:1;font-size:11.5px;color:#475f2c;line-height:1.55;font-weight:600;}
+.mx197-drow .dc b{color:#a8761a;}
+.mx197-dempty{font-size:11.5px;color:#8a9c78;text-align:center;padding:10px;}
+</style>
+
+<div class="mx197-hourshow" id="mx197HourShow">
+  <div class="mx197-hs-card">
+    <div class="mx197-hs-hd">🌲 杉杉整点 · 成长基地播报<small>全屏剧场 · 成长与升级情况速览</small></div>
+    <div class="mx197-hs-scene">
+      <img id="mx197HsImg" alt="杉杉成长基地">
+      <div class="mx197-hs-lv" id="mx197HsLv">Lv.1 · 青杉苗</div>
+      <div class="mx197-hs-pet" id="mx197HsPet"></div>
+    </div>
+    <div class="mx197-hs-body">
+      <div class="mx197-hs-row"><span>⚡ 杉杉能量</span><b id="mx197HsEnergy">0</b></div>
+      <div class="mx197-bar"><i id="mx197HsBar" style="width:0%"></i></div>
+      <div class="mx197-hs-row"><span>🎯 升级进度</span><b id="mx197HsNext">—</b></div>
+      <div class="mx197-hs-talk" id="mx197HsTalk">杉杉正在整理基地……</div>
+      <div class="mx197-hs-ft">
+        <span class="mx197-cd" id="mx197HsCd">本场 60 秒 · 点关闭可提前结束</span>
+        <span>
+          <button class="mx197-hs-btn ghost" id="mx197HsClose">关闭</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="mx197js">
+(function(){
+'use strict';
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function toast(m){try{if(window.showToast)window.showToast(m);}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function say(t){try{if(window.MX_VOICE&&window.MX_VOICE.say)window.MX_VOICE.say(t);else if(window.speakTTS)window.speakTTS(t,'female');}catch(e){}}
+
+/* ============ ③ 陪伴助理控制条（左缩放 / 右链接） ============ */
+function ensureCtrlBar(){
+  var el=document.getElementById('mxRoam'); if(!el||el.dataset.v197c) return;
+  el.dataset.v197c='1';
+  var bar=document.createElement('div'); bar.className='mx197-ctrlbar';
+  /* 左：缩小/放大键；中：杉杉陪伴助理文字；右：链接键 —— 都围绕文字两侧 */
+  var lv=el.querySelector('#rmLv');
+  bar.innerHTML='<button class="mx197-k" data-a="out" title="缩小">−</button>'
+    +'<button class="mx197-k" data-a="in" title="放大">＋</button>';
+  if(lv) bar.appendChild(lv);
+  var link=document.createElement('button'); link.className='mx197-k link'; link.setAttribute('data-a','link');
+  link.title='杉杉陪伴桌面'; link.textContent='📱'; bar.appendChild(link);
+  el.appendChild(bar);
+  bar.addEventListener('pointerdown',function(e){e.stopPropagation();});
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('.mx197-k'); if(!b)return;
+    e.stopPropagation();
+    var a=b.getAttribute('data-a');
+    try{
+      if(a==='link'){ window.MX_DESK&&window.MX_DESK.open&&window.MX_DESK.open(); return; }
+      var st=window.MX_ROAM&&window.MX_ROAM.state?window.MX_ROAM.state():{scale:0.75};
+      var nx=Math.round((st.scale+(a==='in'?0.3:-0.3))*100)/100;
+      window.MX_ROAM&&window.MX_ROAM.scale&&window.MX_ROAM.scale(nx);
+      toast('杉杉陪伴助理 '+Math.round(nx*100)+'%');
+    }catch(err){}
+  });
+}
+/* 贴边时把控制条整体推回屏幕内（父级有 scale，位移需除以 scale） */
+function clampBar(){
+  var el=document.getElementById('mxRoam'), bar=el&&el.querySelector('.mx197-ctrlbar');
+  if(!bar||!window.MX_ROAM||!window.MX_ROAM.state)return;
+  bar.style.transform='translateX(-50%)';
+  var r=bar.getBoundingClientRect(), pad=4, dx=0;
+  if(r.right>window.innerWidth-pad) dx=window.innerWidth-pad-r.right;
+  else if(r.left<pad) dx=pad-r.left;
+  if(dx){var sc=window.MX_ROAM.state().scale||0.75;bar.style.transform='translateX(calc(-50% + '+(dx/sc).toFixed(1)+'px))';}
+}
+var cbT=setInterval(function(){ if(document.getElementById('mxRoam')){ensureCtrlBar();clampBar();} },500);
+setTimeout(function(){clearInterval(cbT);},12000);
+/* 拖动/缩放/归位后重新贴边钳制 */
+try{
+  ['place','scale','toCorner','reset'].forEach(function(fn){
+    var o=window.MX_ROAM[fn];
+    if(typeof o==='function') window.MX_ROAM[fn]=function(){var r=o.apply(this,arguments);setTimeout(clampBar,30);return r;};
+  });
+}catch(e){}
+
+/* ============ ④ 整点基地全屏剧场 ============ */
+var TALKS=[
+  '报告！本杉刚把成长基地巡视了一圈，枝繁叶茂、星光乱闪，长得比明溪杉王还精神，嘿嘿～😄',
+  '叮咚整点播报：我现在是 <b>Lv.{LV} · {NAME}</b>，能量 <b>{EN}</b>，距离下一级只差 <b>{NEED}</b> 分！冲鸭！🚀',
+  '别看我小小一棵，技能已经攒了满身！再充点能量，我就进化给你看，诶嘿～✨',
+  '整点打卡！基地灯都亮了，就等你来连通几关，把我喂得饱饱的，我好早点长成参天大树🌳',
+  '嘘——告诉你个秘密：基地里的萤石和金线莲，都是你一关一关挣来的，我可宝贝啦！💎',
+  '成长嘛，就像连连看——急不得，一步步配对，能量自然就上来啦。杉杉陪你慢慢长～🍃'
+];
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function petState(){try{return (window.MX_PET&&window.MX_PET.state)?window.MX_PET.state():{idx:0};}catch(e){return{idx:0};}}
+function hourShow(){
+  if(document.hidden) return;
+  var el=document.getElementById('mx197HourShow'); if(!el) return;
+  var st=petState(), idx=st.idx||0;
+  var L=(window.MX_PET&&window.MX_PET.levels&&window.MX_PET.levels[idx])||{};
+  var imgs=window.MX_BASE_IMG||[];
+  var img=document.getElementById('mx197HsImg'); if(img) img.src=imgs[idx]||'';
+  var lv=document.getElementById('mx197HsLv'); if(lv) lv.textContent='Lv.'+(idx+1)+' · '+(L.name||'青杉苗');
+  var en=0; try{en=window.MX_PET&&window.MX_PET.energy?window.MX_PET.energy():parseInt(localStorage.getItem('mx_pet_score')||'0',10)||0;}catch(e){}
+  var next=(window.MX_PET&&window.MX_PET.levels&&window.MX_PET.levels[idx+1])||null;
+  var need=next?Math.max(0,(next.base||0)-en):0;
+  var base=(L.base||0), full=(L.full||base+1);
+  var pct=Math.max(0,Math.min(100,Math.round((en-base)/Math.max(1,full-base)*100)));
+  var ee=document.getElementById('mx197HsEnergy'); if(ee) ee.textContent=en.toLocaleString();
+  var bar=document.getElementById('mx197HsBar'); if(bar) bar.style.width=pct+'%';
+  var nx=document.getElementById('mx197HsNext'); if(nx) nx.textContent=next?('距「'+next.name+'」还差 '+need.toLocaleString()+' 能量'):'已满级 · 明溪杉王守护中';
+  var text=pick(TALKS).replace(/\{LV\}/g,(idx+1)).replace(/\{NAME\}/g,L.name||'青杉苗')
+    .replace(/\{EN\}/g,en.toLocaleString()).replace(/\{NEED\}/g,need.toLocaleString());
+  var talk=document.getElementById('mx197HsTalk'); if(talk) talk.innerHTML=text;
+  var pet=document.getElementById('mx197HsPet');
+  if(pet){try{pet.innerHTML=(window.MX_PET&&window.MX_PET.svg)?window.MX_PET.svg(idx):'🌲';}catch(e){pet.textContent='🌲';}}
+  el.classList.add('show');
+  say(text.replace(/<[^>]+>/g,''));
+  var left=60, cd=document.getElementById('mx197HsCd');
+  var timer=setInterval(function(){
+    left--; if(cd) cd.textContent='本场剩余 '+left+' 秒 · 点关闭可提前结束';
+    if(left<=0) closeHour();
+  },1000);
+  window.__mx197HourTimer=timer;
+}
+function closeHour(){
+  var el=document.getElementById('mx197HourShow'); if(el) el.classList.remove('show');
+  clearInterval(window.__mx197HourTimer); window.__mx197HourTimer=null;
+  try{if(window.MX_VOICE&&window.MX_VOICE.stop)window.MX_VOICE.stop();}catch(e){}
+}
+function bindHour(){
+  var c=$('#mx197HsClose'); if(c&&!c.dataset.b){c.dataset.b='1';c.onclick=closeHour;}
+  var el=document.getElementById('mx197HourShow');
+  if(el&&!el.dataset.b){el.dataset.b='1';el.addEventListener('click',function(e){if(e.target===el)closeHour();});}
+}
+/* 每整点触发一次（记录 年-月-日-时，避免重复） */
+function checkHour(){
+  var d=new Date();
+  if(d.getMinutes()===0){
+    var key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'-'+d.getHours();
+    if(ls('mx197_hour_shown','')!==key){ ss('mx197_hour_shown',key); setTimeout(hourShow,800); }
+  }
+}
+setInterval(checkHour,30000); setTimeout(checkHour,4000); bindHour();
+
+/* ============ ⑤ 导览页（简介 + 功能页 + 默认页） ============ */
+var INTRO_TEXT='<em>【陪伴】</em>杉杉是一株懂你的红豆杉，从青杉苗陪你闯关到明溪杉王，始终守在右下角听你说话、陪你解闷。'
+ +'<em>【情感】</em>明中百年校史、恩师同窗与明溪山水被封进卡片，轻点配对，往事重现，是一封写给青春的明信片。'
+ +'<em>【功能】</em>生活、工作、工具三类桌面小工具随身可用——天气、番茄钟、待办、喝水打卡样样贴心。'
+ +'<em>【杉杉成长记】</em>闯关积分化作杉杉能量，九级阶梯逐级进化，27 项技能随等级叠加，明溪晴雨也随之流转。'
+ +'<em>【积分能量兑换】</em>小游戏与闯关积分汇入总积分，为杉杉充能、点亮城市足迹，还能解锁洞天福地的耕读养生。杉杉，陪你一起长大。';
+var PAGES=[
+  {k:'fudi',t:'🏞️ 洞天福地',d:'学习劳动·休养生息·延年益寿；六级地域场景、剧情语音、九款小游戏。',u:'用法：点主界面左上角「福」印进入',go:function(){try{openOv('ovFudi');}catch(e){}}},
+  {k:'lite10',t:'⚡ 10关速通',d:'校史主线一气呵成，通关点亮你的城市足迹。',u:'用法：顶部「10关/50关」按钮切换',go:function(){try{if(window.MX_LITE&&window.MX_LITE.on===false)window.MX_LITE.toggle();}catch(e){}}},
+  {k:'lite50',t:'🎮 完整50关',d:'百年明中完整历程，50 关校史长卷逐一解锁。',u:'用法：顶部「10关/50关」按钮切换',go:function(){try{if(window.MX_LITE&&window.MX_LITE.on===true)window.MX_LITE.toggle();}catch(e){}}},
+  {k:'pet',t:'🌲 杉杉成长中心',d:'九级养成、27 项技能、3D 基地剧场与每日成长日记。',u:'用法：点主界面杉杉等级区或杉杉形象',go:function(){try{window.MX_PET&&window.MX_PET.open&&window.MX_PET.open();}catch(e){}}},
+  {k:'desk',t:'📱 杉杉陪伴桌面',d:'生活/工作/工具三类九宫格小工具，双击杉杉即达。',u:'用法：双击杉杉或面板「杉杉陪伴桌面」',go:function(){try{window.MX_DESK&&window.MX_DESK.open&&window.MX_DESK.open();}catch(e){}}},
+  {k:'intro',t:'📖 本页 · 游戏导览',d:'游戏简介、各页功能概述与日常默认页面设置。',u:'用法：桌面「📖 导览」标签',go:function(){}}
+];
+var DEF_KEY='mx197_default_page';
+function defPage(){return ls(DEF_KEY,'lite10');}
+function renderIntro(){
+  var body=document.getElementById('dskBody'); if(!body)return;
+  var def=defPage();
+  var h='<div class="mx197-intro">';
+  h+='<div class="mx197-sec"><h3>杉杉陪伴 · 游戏简介</h3><div class="mx197-para">'+INTRO_TEXT+'</div>'
+    +'<button class="mx197-say" id="mx197Say">🔊 杉杉讲简介</button></div>';
+  h+='<div class="mx197-sec"><h3>功能页一览 · 概述与用法</h3><div class="mx197-pages">';
+  PAGES.forEach(function(p){
+    h+='<div class="mx197-pg"><div class="t">'+p.t+'</div><div class="d">'+p.d+'</div><div class="u">'+p.u+'</div>'
+      +'<button data-go="'+p.k+'">前往 →</button></div>';
+  });
+  h+='</div></div>';
+  h+='<div class="mx197-sec"><h3>日常默认页面</h3><div class="mx197-def">'
+    +'<div class="hint">选择后，日常进入游戏将默认打开该页（当前默认：10关通关界面）</div><div class="mx197-opts">';
+  var names={lite10:'⚡10关通关',lite50:'🎮50关完整',fudi:'🏞️洞天福地',pet:'🌲成长中心',desk:'📱陪伴桌面'};
+  ['lite10','lite50','fudi','pet','desk'].forEach(function(k){
+    h+='<div class="mx197-opt'+(def===k?' on':'')+'" data-def="'+k+'">'+names[k]+'</div>';
+  });
+  h+='</div></div></div></div>';
+  body.innerHTML=h;
+  $('#mx197Say').onclick=function(){say(INTRO_TEXT.replace(/<[^>]+>/g,''));};
+  $$('#dskBody [data-go]').forEach(function(b){b.onclick=function(){
+    var k=b.getAttribute('data-go'); for(var i=0;i<PAGES.length;i++)if(PAGES[i].k===k){try{closeOv('ovDesk');}catch(e){}
+      setTimeout(PAGES[i].go,120);break;}
+  };});
+  $$('#dskBody [data-def]').forEach(function(b){b.onclick=function(){
+    var k=b.getAttribute('data-def'); ss(DEF_KEY,k);
+    $$('#dskBody [data-def]').forEach(function(x){x.classList.toggle('on',x===b);});
+    toast('已将「'+names[k]+'」设为日常默认页');
+  };});
+}
+function injectIntroTab(){
+  var tabs=$('.dsk-tabs'); if(!tabs||tabs.querySelector('[data-v="intro"]'))return;
+  var t=document.createElement('div'); t.className='dsk-tab mx197-navtab'; t.setAttribute('data-v','intro');
+  t.textContent='📖 导览';
+  tabs.insertBefore(t,tabs.firstChild);
+  t.onclick=function(e){
+    e.stopPropagation();
+    $$('.dsk-tab').forEach(function(x){x.classList.remove('on');}); t.classList.add('on');
+    renderIntro();
+  };
+}
+/* 劫持桌面 render：intro 走新逻辑；劫持 open：注入 tab */
+var it=setInterval(function(){
+  if(window.MX_DESK&&window.MX_DESK.render){
+    clearInterval(it);
+    var _r=window.MX_DESK.render;
+    window.MX_DESK.render=function(w){ if(w==='intro'){renderIntro();return;} return _r(w); };
+    var _o=window.MX_DESK.open;
+    window.MX_DESK.open=function(){ injectIntroTab(); return _o.apply(this,arguments); };
+    injectIntroTab();
+  }
+},400); setTimeout(function(){clearInterval(it);},12000);
+/* 启动应用默认页（每会话一次，非10关才跳转，避免打扰；不打断新手引导） */
+setTimeout(function(){
+  try{
+    if(ls('fafu_onboard',null)==null) return;
+    if(sessionStorage.getItem('mx197_def_applied')) return;
+    sessionStorage.setItem('mx197_def_applied','1');
+    var k=defPage(); if(k==='lite10') return;
+    for(var i=0;i<PAGES.length;i++)if(PAGES[i].k===k&&PAGES[i].go){setTimeout(PAGES[i].go,400);break;}
+  }catch(e){}
+},2200);
+
+/* ============ ⑥ 每日成长日记 ============ */
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function recordDiary(){
+  try{
+    var st=petState(), idx=st.idx||0;
+    var L=(window.MX_PET&&window.MX_PET.levels&&window.MX_PET.levels[idx])||{};
+    var en=0; try{en=window.MX_PET&&window.MX_PET.energy?window.MX_PET.energy():parseInt(localStorage.getItem('mx_pet_score')||'0',10)||0;}catch(e){}
+    var score=parseInt(localStorage.getItem('fafu_score')||'0',10)||0;
+    var cleared=0; try{cleared=JSON.parse(localStorage.getItem('fafu_llk_cleared')||'[]').length;}catch(e){}
+    var d=ls('mx197_diary',{}), key=todayStr();
+    d[key]={lv:idx+1,name:L.name||'青杉苗',energy:en,score:score,cleared:cleared,ts:Date.now()};
+    var ks=Object.keys(d).sort(); if(ks.length>60){ks.slice(0,ks.length-60).forEach(function(k){delete d[k];});}
+    ss('mx197_diary',d);
+  }catch(e){}
+}
+function diaryHtml(){
+  var d=ls('mx197_diary',{}), ks=Object.keys(d).sort().reverse().slice(0,7);
+  var h='<div class="mx197-diary"><div class="dh"><span>📔 杉杉成长日记</span><small>每日自动记录 · 最近 7 天</small></div><div class="dl">';
+  if(!ks.length){h+='<div class="mx197-dempty">今天还没有记录，打开成长中心即开始记录成长～</div>';}
+  ks.forEach(function(k){
+    var e=d[k], dd=k.split('-');
+    var label=(dd[1]|0)+'月'+(dd[2]|0)+'日'; if(k===todayStr()) label='今天 · '+label;
+    h+='<div class="mx197-drow"><div class="dt">'+label+'</div><div class="dc">'
+      +'Lv.'+e.lv+' <b>'+esc(e.name||'')+'</b> · 能量 <b>'+Number(e.energy||0).toLocaleString()+'</b> · 累计积分 <b>'+Number(e.score||0).toLocaleString()+'</b> · 通关 <b>'+(e.cleared||0)+'</b> 关'
+      +'</div></div>';
+  });
+  h+='</div></div>'; return h;
+}
+function injectDiary(){
+  var body=document.getElementById('petBody'); if(!body||body.querySelector('.mx197-diary'))return;
+  var wrap=document.createElement('div'); wrap.innerHTML=diaryHtml();
+  body.appendChild(wrap.firstChild);
+}
+/* 打开成长中心时记录并注入；渲染后也注入 */
+var dt=setInterval(function(){
+  var ov=document.getElementById('ovPet');
+  if(ov&&ov.classList.contains('show')&&document.getElementById('petBody')){
+    recordDiary(); injectDiary();
+  }
+},800);
+setTimeout(function(){clearInterval(dt);},60000);
+/* 劫持 MX_PET.render / open，渲染后补日记 */
+try{
+  if(window.MX_PET){
+    var _pr=window.MX_PET.render;
+    if(typeof _pr==='function') window.MX_PET.render=function(){var r=_pr.apply(this,arguments);setTimeout(injectDiary,0);return r;};
+    var _po=window.MX_PET.open;
+    if(typeof _po==='function') window.MX_PET.open=function(){recordDiary();var r=_po.apply(this,arguments);setTimeout(injectDiary,0);return r;};
+  }
+}catch(e){}
+
+/* 对外接口 */
+window.MX_197={ hour:hourShow, closeHour:closeHour, intro:renderIntro, diary:recordDiary, defPage:defPage };
+})();
+</script>
+<!-- ============ v197 END ============ -->
+
 </body>
 </html>
