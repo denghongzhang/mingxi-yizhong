@@ -16386,13 +16386,54 @@ function initWFocus(){
   if(st.end>Date.now()) tick=setInterval(paint,1000);
   paint();
 }
-/* 会议纪要 */
+/* 会议纪要 v208：每次保存形成一条带日期时间的纪要，历史列表可回溯/朗读/删除 */
 function initWMeeting(){
   var box=$('#wk_wmeeting'), x=$('#wk_wmeeting_x');
-  box.innerHTML='<textarea class="wk-input" id="wkMeetTxt" rows="3" placeholder="输入会议要点，一行一条…">'+wesc(wl('meet',''))+'</textarea>';
-  x.innerHTML='<button class="wk-btn sm" id="wkMeetSave">💾 保存纪要</button> <button class="wk-btn ghost sm" id="wkMeetSay">🎙 朗读</button>';
-  $('#wkMeetSave').onclick=function(){ ws('meet',$('#wkMeetTxt').value); say('会议纪要已保存，杉杉帮你记着呢！'); };
-  $('#wkMeetSay').onclick=function(){ say($('#wkMeetTxt').value||'还没有会议纪要。'); };
+  var KEY='meetList';
+  function pad(n){ return ('0'+n).slice(-2); }
+  function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+  function list(){
+    var a=wl(KEY,null);
+    if(!a){ /* 迁移旧的单条纪要 */
+      var old=wl('meet',''); a=(old&&String(old).trim())?[{t:'历史纪要',text:String(old)}]:[];
+      ws(KEY,a);
+    }
+    return a;
+  }
+  function paint(){
+    var a=list();
+    var h='<div class="wk-meet-list">';
+    if(a.length){
+      h+=a.map(function(r,i){
+        return '<div class="wk-meet-item"><div class="wk-meet-time">🕒 '+wesc(r.t)+'</div>'
+          +'<div class="wk-meet-text">'+wesc(r.text)+'</div>'
+          +'<div class="wk-meet-ops"><span class="wk-meet-say" data-i="'+i+'">🔊 朗读</span><span class="wk-meet-del" data-i="'+i+'">✕ 删除</span></div></div>';
+      }).reverse().join('');
+    } else {
+      h+='<div style="font-size:11px;color:#93a486;padding:6px 2px">还没有纪要，在下方输入要点并保存吧～</div>';
+    }
+    h+='</div>';
+    box.innerHTML=h;
+    Array.prototype.forEach.call(box.querySelectorAll('.wk-meet-say'),function(b){
+      b.onclick=function(){ var r=list()[+b.dataset.i]; if(r) say('会议纪要，'+r.t+'。'+r.text); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.wk-meet-del'),function(b){
+      b.onclick=function(){ var a=list(); a.splice(+b.dataset.i,1); ws(KEY,a); paint(); };
+    });
+  }
+  x.innerHTML='<textarea class="wk-input" id="wkMeetTxt" rows="3" placeholder="输入会议要点，一行一条…"></textarea>'
+    +'<div class="wk-meet-bar"><button class="wk-btn sm" id="wkMeetSave">💾 保存纪要</button> <button class="wk-btn ghost sm" id="wkMeetSay">🎙 朗读全部</button></div>';
+  $('#wkMeetSave').onclick=function(){
+    var v=$('#wkMeetTxt').value.trim(); if(!v){ say('请先输入会议要点再保存'); return; }
+    var a=list(), t=fmt(new Date()); a.push({t:t,text:v}); ws(KEY,a);
+    $('#wkMeetTxt').value=''; paint(); say('会议纪要已保存，时间'+t+'，杉杉帮你记着呢！');
+  };
+  $('#wkMeetSay').onclick=function(){
+    var a=list();
+    if(!a.length){ var v=$('#wkMeetTxt').value.trim(); if(v){ say('会议纪要。'+v); return; } say('还没有会议纪要。'); return; }
+    say('共'+a.length+'条会议纪要。'+a.map(function(r){return r.t+'，'+r.text;}).join('。下一条。'));
+  };
+  paint();
 }
 /* 措辞助手 */
 function initWEmail(){
@@ -19159,6 +19200,85 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 })();
 </script>
 <!-- ============ v207 END ============ -->
+
+
+<!-- ============ v208 BEGIN: 显式朗读修复（绕过语音开关+手势内启动）+ 会议纪要日期时间样式 ============ -->
+<style id="mx208css">
+  .wk-meet-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:260px;overflow-y:auto;}
+  .wk-meet-item{background:linear-gradient(135deg,#fffef9,#f4f8fd);border:1.5px solid #d3dfef;border-radius:11px;padding:9px 11px;}
+  .wk-meet-time{font-size:11px;color:#7c93b8;font-weight:700;margin-bottom:4px;}
+  .wk-meet-text{font-size:12.5px;color:#2c4a76;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
+  .wk-meet-ops{display:flex;gap:12px;margin-top:6px;}
+  .wk-meet-ops span{font-size:11px;font-weight:700;color:#3c6aa8;cursor:pointer;padding:3px 0;}
+  .wk-meet-ops span:active{opacity:.6;}
+  .wk-meet-bar{display:flex;gap:8px;}
+  .wk-meet-bar .wk-input{margin-bottom:0;}
+</style>
+<script id="mx208js">
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s);}
+  /* v208 显式朗读：用户主动点「朗读」按钮时，必须出声——
+     ① 不受全局 voiceOn 开关影响（与福农版一致，「显式朗读」独立于被动语音）
+     ② 在用户手势同步栈内直接启动网络音频，避免微信 WebView 因 setTimeout 脱离手势而拦截自动播放 */
+  function explicitSay(text){
+    text=String(text==null?'':text).trim();
+    if(!text) return;
+    try{ if(typeof stopVoice==='function') stopVoice(); }catch(e){}
+    /* 网络音频：手势内同步 new Audio + play（百度接口实测有效） */
+    var audioObj=null;
+    try{
+      var v={per:1};
+      try{ if(typeof curStyle==='function'){ var st=curStyle(); if(window.VOICES&&VOICES[st]) v=VOICES[st]; } }catch(e){}
+      var url='https://fanyi.baidu.com/gettts?lan=zh&text='+encodeURIComponent(text.slice(0,200))
+        +'&spd=5&source=web&per='+(v.per||1);
+      audioObj=new Audio(url);
+      audioObj.volume=1;
+      try{ window.__mx208Audio=audioObj; }catch(e){}  /* 保活，防 GC */
+      var p=audioObj.play();
+      if(p&&p.catch) p.catch(function(){
+        /* 百度失败 → 有道备用（同手势栈内） */
+        try{
+          var u2='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text.slice(0,200))+'&type=2';
+          var a2=new Audio(u2); window.__mx208Audio=a2; var p2=a2.play();
+          if(p2&&p2.catch) p2.catch(function(){});
+        }catch(e){}
+      });
+    }catch(e){}
+    /* 设备 TTS 并行尝试（微信无中文包时静默失败，不影响网络音频） */
+    try{
+      if('speechSynthesis' in window && window.SpeechSynthesisUtterance){
+        var u=new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=.95; u.pitch=1.1;
+        speechSynthesis.speak(u);
+      }
+    }catch(e){}
+  }
+
+  /* 事件委托：捕获这三个显式朗读按钮，取各自文本后强制朗读 */
+  document.addEventListener('click',function(e){
+    var t=e.target, btn=null, text='';
+    if(!t||!t.closest) return;
+    /* 每日一言「读给我听」 */
+    if((btn=t.closest('#mx179SayDaily'))){ var d=$('#mx179_daily'); text=d?d.textContent:''; }
+    /* 明溪冷知识「朗读」 */
+    else if((btn=t.closest('#mx179FactSay'))){ var f=$('#mx179_fact'); text=f?f.textContent:''; }
+    /* 会议纪要「朗读全部」 */
+    else if((btn=t.closest('#wkMeetSay'))){ var a=readMeetList(); text=a.length?('共'+a.length+'条会议纪要。'+a.map(function(r){return r.t+'，'+r.text;}).join('。下一条。')):(($('#wkMeetTxt')||{}).value||'还没有会议纪要。'); }
+    /* 会议纪要历史条目「🔊 朗读」 */
+    else if((btn=t.closest('.wk-meet-say'))){ var a2=readMeetList(), r=a2[+btn.dataset.i]; text=r?('会议纪要，'+r.t+'。'+r.text):''; }
+    else return;
+    if(!text) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    explicitSay(text);
+  },true);
+
+  function readMeetList(){
+    try{ var v=localStorage.getItem('mx185wk_meetList'); return v?JSON.parse(v):[]; }catch(e){ return []; }
+  }
+  window.MX208={ say:explicitSay };
+})();
+</script>
+<!-- ============ v208 END ============ -->
 
 </body>
 </html>
