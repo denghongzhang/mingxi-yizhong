@@ -16239,10 +16239,10 @@ function buildRoam(){
     if(now-lastTap<400){
       clearTimeout(tapTimer); lastTap=0;
       openAssistantHub();
-      popupBubble(pickLine('tap'),true);
+      var _tap=pickLine('tap'); popupBubble(_tap,true); say(_tap); /* v203：点击对话同步朗读 */
     } else {
       lastTap=now;
-      tapTimer=setTimeout(function(){ lastTap=0; popupBubble(pickLine('single'),true); },420);
+      tapTimer=setTimeout(function(){ lastTap=0; var _tp=pickLine('single'); popupBubble(_tp,true); say(_tp); },420); /* v203：单击问候也朗读 */
     }
   });
 
@@ -16772,6 +16772,8 @@ function _netSpeak(text,v,seq){
 function voiceSay(text){
   text=String(text==null?'':text).trim();
   if(!text){ stopVoice(); return; }
+  /* v203：尊重全局语音开关——关闭语音后杉杉保持静默（含对话/巡场/工具提醒） */
+  if(typeof voiceOn!=='undefined' && !voiceOn){ try{ stopVoice(); }catch(e){} return; }
   var v=VOICES[curStyle()];
   stopVoice();
   var seq=++_voiceSeq;
