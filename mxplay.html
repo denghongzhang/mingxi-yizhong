@@ -19361,5 +19361,19 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 </script>
 <!-- ============ v209 END ============ -->
 
+
+<!-- ============ v210 BEGIN：隐藏棋子类别角标（棋盘更干净） ============ -->
+<style id="mx210css">
+  /* 隐藏棋子左下角的类别角标（■□★●▲），仅靠颜色和文字区分类别；
+     配对玩法与无障碍读屏说明保持不变 */
+  .tile .km{display:none !important;}
+  /* 同时隐藏特色棋子文字标签后附加的星（lite 模式伪元素） */
+  .tile.feat > .lbl::after{content:none !important; display:none !important;}
+
+  /* 同时隐藏特色棋子顶部的「特」字角标 */
+  .tile.feat::after{content:none !important; display:none !important;}
+</style>
+<!-- ============ v210 END ============ -->
+
 </body>
 </html>
