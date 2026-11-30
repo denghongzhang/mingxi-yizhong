@@ -20317,6 +20317,337 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 
 </script>
 <!-- ============ v215 END ============ -->
+<!-- ============ v216 BEGIN: 掼蛋音效引擎+智能秒出（Web Audio合成/过牌报牌炸弹王炸同花顺胜负/震动分级/秒出/开关记忆） ============ -->
+<style id="mx216css">
+/* ========== v216/v135 掼蛋音效 + 智能秒出 样式 ========== */
+/* 作用域严格限定在掼蛋牌桌容器内，前缀 #ovTradMini 注入时替换为 #ovTradMini / #miniStage */
+
+#ovTradMini .ng-gd .gdn-snd{
+  position:absolute; bottom:92px; right:10px; z-index:40;
+  display:flex; align-items:center; gap:2px;
+  padding:2px 5px; border-radius:11px;
+  background:rgba(12,20,34,.92); border:1px solid rgba(232,196,90,.7);
+  color:#f4dfa8; font-size:10px; line-height:1; cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+/* 音效按钮定位在出牌提示行右侧空隙，避开房间HUD/延迟文字 */
+#ovTradMini .ng-gd .gdn-snd{ bottom:86px; right:6px; padding:3px 6px; }
+#ovTradMini .ng-gd .gdn-snd:active{ transform:scale(.93); }
+#ovTradMini .ng-gd .gdn-snd.off{ opacity:.55; filter:grayscale(.7); }
+#ovTradMini .ng-gd .gdn-snd .iu{ font-size:12px; }
+#ovTradMini .ng-gd .gdn-snd .lv{ width:26px; height:4px; border-radius:2px; background:rgba(255,255,255,.18); overflow:hidden; }
+#ovTradMini .ng-gd .gdn-snd .lv i{ display:block; height:100%; width:70%; background:linear-gradient(90deg,#e8c45a,#fff2b0); border-radius:2px; transition:width .25s; }
+
+/* 秒出按钮：仅当可压牌时高亮 */
+#ovTradMini .ng-gd .ctrls .btn.quick{
+  background:linear-gradient(135deg,#2e7d5b,#1f5e43); color:#fff;
+  border-color:#3f9c72; font-weight:700;
+}
+#ovTradMini .ng-gd .ctrls .btn.quick:disabled{ background:rgba(255,255,255,.08); color:#8a94a6; border-color:rgba(255,255,255,.14); }
+
+/* 音效触发时的脉冲光圈（出牌/炸弹） */
+#ovTradMini .ng-gd .gdn-snd.pulse{ animation:gdnSndPulse .5s ease-out; }
+@keyframes gdnSndPulse{
+  0%{ box-shadow:0 0 0 0 rgba(232,196,90,.7); }
+  100%{ box-shadow:0 0 0 12px rgba(232,196,90,0); }
+}
+
+/* 大字音效提示（跟牌/炸弹时屏幕中央短闪） */
+#ovTradMini .ng-gd .gdn-sfxword{
+  position:absolute; left:50%; top:42%; transform:translate(-50%,-50%);
+  z-index:35; pointer-events:none; opacity:0;
+  font-size:30px; font-weight:900; letter-spacing:2px;
+  color:#fff3c4; text-shadow:0 0 12px #d99b2b,0 2px 6px rgba(0,0,0,.6);
+}
+#ovTradMini .ng-gd .gdn-sfxword.show{ animation:gdnSfxWord .85s ease-out; }
+@keyframes gdnSfxWord{
+  0%{ opacity:0; transform:translate(-50%,-50%) scale(.5) rotate(-8deg); }
+  22%{ opacity:1; transform:translate(-50%,-50%) scale(1.18) rotate(2deg); }
+  70%{ opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); }
+  100%{ opacity:0; transform:translate(-50%,-90%) scale(.9); }
+}
+
+/* ---------- 9 按钮单行紧凑（新增⚡秒出后仍不溢出） ---------- */
+#ovTradMini .ng-gd .ctrls{ gap:2px; flex-wrap:nowrap; margin-right:8px; }
+#ovTradMini .ng-gd .ctrls .btn{ flex:1 1 0; min-width:0; padding:6px 0; font-size:9px; white-space:nowrap; }
+#ovTradMini .ng-gd .ctrls .btn.net,
+#ovTradMini .ng-gd .ctrls .btn.ach,
+#ovTradMini .ng-gd .ctrls .btn.counter{ flex:0 0 21px; font-size:9px; padding:6px 0; }
+#ovTradMini .ng-gd .ctrls .btn.quick{ flex:1 1 0; font-size:10px; }
+
+</style>
+<script>
+/* ============ v216/v135 掼蛋音效引擎 + 智能秒出（纯前端·不改引擎·天然兜底） ============ */
+(function(){
+  'use strict';
+  var PFX='#ovTradMini';           /* 注入时替换为 #ovTradMini 或 #miniStage */
+  var LS_SND='mx_gd_snd_v216'; /* 音效开关记忆 */
+  var LS_QK='mx_gd_quick_v216';/* 秒出提示记忆 */
+
+  /* ---------- 1. 音效引擎：独立 AudioContext，零外部文件 ---------- */
+  var GDSnd=(function(){
+    var ctx=null, master=null, enabled=true;
+    try{ enabled=localStorage.getItem(LS_SND)!=='0'; }catch(e){}
+    function ac(){
+      try{
+        if(!ctx){
+          var AC=window.AudioContext||window.webkitAudioContext;
+          if(!AC) return null;
+          ctx=new AC(); master=ctx.createGain(); master.gain.value=0.5; master.connect(ctx.destination);
+        }
+        if(ctx.state==='suspended') ctx.resume();
+        return ctx;
+      }catch(e){ return null; }
+    }
+    function tone(freq,t0,dur,type,gain,glide){
+      var c=ac(); if(!c||!master) return;
+      try{
+        var o=c.createOscillator(),g=c.createGain();
+        o.type=type||'sine'; o.frequency.setValueAtTime(freq,t0);
+        if(glide) o.frequency.exponentialRampToValueAtTime(glide,t0+dur);
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime(gain||0.2,t0+0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+        o.connect(g).connect(master); o.start(t0); o.stop(t0+dur+0.03);
+      }catch(e){}
+    }
+    function noise(t0,dur,gain,freq,q){
+      var c=ac(); if(!c||!master) return;
+      try{
+        var n=Math.floor(c.sampleRate*dur), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+        for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+        var s=c.createBufferSource(); s.buffer=buf;
+        var f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||2000; f.Q.value=q||1;
+        var g=c.createGain(); g.gain.value=gain||0.12;
+        s.connect(f).connect(g).connect(master); s.start(t0); s.stop(t0+dur);
+      }catch(e){}
+    }
+    var P={
+      /* 发牌：短促纸牌摩擦沙沙声 */
+      deal:function(){ var c=ac(); if(!c)return; var t=c.currentTime; noise(t,0.18,0.08,2600,0.8); noise(t+0.12,0.16,0.06,2200,0.8); },
+      /* 普通出牌：干净利落的木质"啪" + 一点纸板声 */
+      play:function(){ var c=ac(); if(!c)return; var t=c.currentTime; tone(520,t,0.07,'triangle',0.13,300); noise(t,0.05,0.07,1600,1.2); },
+      /* 过牌：低沉轻"咚" */
+      pass:function(){ var c=ac(); if(!c)return; var t=c.currentTime; tone(210,t,0.12,'sine',0.09,150); },
+      /* 报牌：清脆双音"叮咚" */
+      report:function(){ var c=ac(); if(!c)return; var t=c.currentTime; tone(880,t,0.10,'sine',0.10); tone(1174.7,t+0.08,0.14,'sine',0.09); },
+      /* 三张/对子：轻快双音 */
+      pair:function(){ var c=ac(); if(!c)return; var t=c.currentTime; tone(587.3,t,0.09,'triangle',0.10); tone(880,t+0.06,0.12,'sine',0.09); },
+      /* 顺子/连对：上行三音 */
+      seq:function(){ var c=ac(); if(!c)return; var t=c.currentTime; [523.25,659.25,783.99].forEach(function(f,i){ tone(f,t+i*0.055,0.14,'triangle',0.09); }); },
+      /* 钢板：厚实三连击 */
+      ct:function(){ var c=ac(); if(!c)return; var t=c.currentTime; [0,0.09,0.18].forEach(function(d,i){ tone(392+i*40,t+d,0.12,'square',0.06); noise(t+d,0.06,0.05,900,1); }); },
+      /* 同花顺：明亮琶音 */
+      sf:function(){ var c=ac(); if(!c)return; var t=c.currentTime; [523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){ tone(f,t+i*0.06,0.24,'triangle',0.10); }); noise(t+0.1,0.3,0.03,3000,1.5); },
+      /* 炸弹：低频轰鸣 + 爆裂噪声 */
+      bomb:function(){ var c=ac(); if(!c)return; var t=c.currentTime; tone(110,t,0.32,'sawtooth',0.16,45); noise(t,0.30,0.16,500,0.7); noise(t+0.05,0.22,0.10,1800,0.9); },
+      /* 王炸：四天王降临 —— 更强轰鸣 + 上行冲击 */
+      rocket:function(){ var c=ac(); if(!c)return; var t=c.currentTime; tone(90,t,0.5,'sawtooth',0.20,38); noise(t,0.45,0.20,420,0.6); [261.6,329.6,392,523.25,659.25,783.99].forEach(function(f,i){ tone(f,t+i*0.07,0.35,'sawtooth',0.07,f*1.3); }); noise(t+0.4,0.5,0.06,2400,1); },
+      /* 胜利：欢快大调琶音 */
+      win:function(){ var c=ac(); if(!c)return; var t=c.currentTime; [523.25,659.25,783.99,1046.5].forEach(function(f,i){ tone(f,t+i*0.1,0.4,'triangle',0.10); }); tone(1567.98,t+0.44,0.7,'sine',0.09); },
+      /* 失败：柔和下行 */
+      lose:function(){ var c=ac(); if(!c)return; var t=c.currentTime; [440,392,329.63].forEach(function(f,i){ tone(f,t+i*0.15,0.35,'sine',0.09); }); },
+      /* 开关反馈：轻快柔和 */
+      like:function(){ var c=ac(); if(!c)return; var t=c.currentTime; tone(659.25,t,0.07,'triangle',0.09); tone(987.77,t+0.06,0.11,'sine',0.10); }
+    };
+    return {
+      play:function(k){ if(enabled && P[k]){ try{ P[k](); }catch(e){} } },
+      toggle:function(){ enabled=!enabled; try{ localStorage.setItem(LS_SND,enabled?'1':'0'); }catch(e){} return enabled; },
+      on:function(){ return enabled; },
+      unlock:function(){ ac(); }   /* 首次用户手势时唤醒 AudioContext */
+    };
+  })();
+
+  /* ---------- 2. 震动分级（不重复 bigFx 的大牌震动，只补普通出牌/报牌） ---------- */
+  function vib(pat){ try{ if(navigator.vibrate) navigator.vibrate(pat); }catch(e){} }
+
+  /* ---------- 3. 主增强：观察掼蛋牌桌 ---------- */
+  function enhance(gd){
+    if(!gd || gd.getAttribute('data-gdn216-ready')==='1') return;
+    gd.setAttribute('data-gdn216-ready','1');
+    try{ GDSnd.unlock(); }catch(e){}
+
+    /* 3.1 音效开关 HUD（放牌桌右上角，不挤占控制栏） */
+    var sndBtn=document.createElement('button');
+    sndBtn.className='gdn-snd'+(GDSnd.on()?'':' off');
+    sndBtn.type='button';
+    sndBtn.innerHTML='<span class="iu">'+(GDSnd.on()?'🔊':'🔇')+'</span><span class="lv"><i></i></span>';
+    sndBtn.title='掼蛋音效开关';
+    (function(){
+      var lv=sndBtn.querySelector('.lv i');
+      if(lv) lv.style.width=(GDSnd.on()?70:12)+'%';
+    })();
+    sndBtn.onclick=function(ev){
+      ev.stopPropagation();
+      var on=GDSnd.toggle();
+      this.classList.toggle('off',!on);
+      var iu=this.querySelector('.iu'), lv=this.querySelector('.lv i');
+      if(iu) iu.textContent=on?'🔊':'🔇';
+      if(lv) lv.style.width=(on?70:12)+'%';
+      if(on) GDSnd.play('like');
+      this.classList.add('pulse');
+      var self=this; setTimeout(function(){ self.classList.remove('pulse'); },520);
+    };
+    /* 放到牌桌容器：出牌区右上角会随 renderCenter 重建，故挂 gd 本身，用 CSS 定位避开 HUD */
+    gd.appendChild(sndBtn);
+
+    /* 3.2 大字音效提示层 */
+    var word=document.createElement('div'); word.className='gdn-sfxword'; gd.appendChild(word);
+    var wordTimer=null;
+    function showWord(txt){
+      word.textContent=txt; word.classList.remove('show'); void word.offsetWidth; word.classList.add('show');
+      if(wordTimer) clearTimeout(wordTimer);
+      wordTimer=setTimeout(function(){ word.classList.remove('show'); },900);
+    }
+
+    /* 3.3 智能秒出按钮：复用 hint 选牌 + 出牌/过牌按钮 */
+    var ctrls=gd.querySelector('.ctrls');
+    var hintBtn=gd.querySelector('#gdHint'), passBtn=gd.querySelector('#gdPass'), playBtn=gd.querySelector('#gdPlay');
+    var quickBtn=null;
+    if(ctrls && hintBtn && passBtn && playBtn){
+      quickBtn=document.createElement('button');
+      quickBtn.className='btn quick'; quickBtn.type='button';
+      quickBtn.textContent='⚡秒出';
+      quickBtn.title='一键出最小可压牌；无牌可压则自动不出';
+      /* 插在 hint 之后 */
+      try{ ctrls.insertBefore(quickBtn, hintBtn.nextSibling); }catch(e){ ctrls.appendChild(quickBtn); }
+      quickBtn.onclick=function(){
+        if(this.disabled) return;
+        GDSnd.unlock();
+        try{ hintBtn.click(); }catch(e){}
+        setTimeout(function(){
+          var sel=0;
+          try{ sel=gd.querySelectorAll('#gdHand .ng-card.sel').length; }catch(e){}
+          try{
+            if(sel>0 && !playBtn.disabled) playBtn.click();
+            else if(!passBtn.disabled) passBtn.click();
+          }catch(e){}
+        },40);
+      };
+    }
+
+    /* 3.4 观察出牌区：按牌型触发音效（WeakSet 去重，节点级精确） */
+    var center=gd.querySelector('#gdCenter');
+    var seenBadge=(function(){ var s=new WeakSet(); return s; })();
+    var lastType='';
+    function onCenter(){
+      try{
+        var badge=center && center.querySelector('.combo-badge');
+        if(!badge || seenBadge.has(badge)) return;
+        seenBadge.add(badge);
+        var t=badge.textContent||'';
+        var k='play';
+        if(/王炸|四大天王/.test(t)) k='rocket';
+        else if(/炸弹/.test(t)) k='bomb';
+        else if(/同花顺/.test(t)) k='sf';
+        else if(/钢板/.test(t)) k='ct';
+        else if(/顺子|连对|三连/.test(t)) k='seq';
+        else if(/三张|对子|三同/.test(t)) k='pair';
+        GDSnd.play(k);
+        lastType=k;
+        /* 大牌脉冲 + 大字（普通出牌不闪字，避免刷屏） */
+        if(k==='rocket'||k==='bomb'||k==='sf'||k==='ct'){
+          sndBtn.classList.add('pulse');
+          var self=sndBtn; setTimeout(function(){ self.classList.remove('pulse'); },520);
+          showWord(k==='rocket'?'王炸！':k==='bomb'?'炸弹！':k==='sf'?'同花顺！':'钢板！');
+        } else {
+          vib(12);
+        }
+      }catch(e){}
+    }
+
+    /* 3.5 观察解说气泡：过牌 / 报牌音效 */
+    var quip=gd.querySelector('#gdQuip');
+    var lastQuip='';
+    function onQuip(){
+      try{
+        if(!quip) return;
+        var txt=quip.textContent||'';
+        if(!txt || txt===lastQuip) return;
+        lastQuip=txt;
+        if(/不出|过牌|不要|跳过/.test(txt)){ GDSnd.play('pass'); }
+        else if(/报牌|剩\s*\d+\s*张|剩牌/.test(txt)){ GDSnd.play('report'); }
+      }catch(e){}
+    }
+
+    /* 3.6 观察手牌数：发牌音（初次 27 张） */
+    var dealt=false;
+    function onDeal(){
+      try{
+        if(dealt) return;
+        var n=gd.querySelectorAll('#gdHand .ng-card').length;
+        if(n>=20){ dealt=true; GDSnd.play('deal'); }
+      }catch(e){}
+    }
+
+    var mo=null;
+    try{
+      mo=new MutationObserver(function(){
+        onCenter(); onQuip(); onDeal();
+      });
+      if(center) mo.observe(center,{childList:true,subtree:true});
+      if(quip) mo.observe(quip,{childList:true,characterData:true,subtree:true});
+      var hand=gd.querySelector('#gdHand');
+      if(hand) mo.observe(hand,{childList:true});
+    }catch(e){}
+    onCenter(); onDeal();
+
+    /* 3.7 结算音效：轮询 .tg-end（在牌桌外层，避免全局观察自触发） */
+    var settleTimer=setInterval(function(){
+      try{
+        if(!gd.isConnected){ clearInterval(settleTimer); return; }
+        /* 仅在掼蛋牌桌可见时判定结算，避免其他游戏结算误触发 */
+        var visible=false;
+        try{ var r=gd.getBoundingClientRect(); visible=(r.width>0&&r.height>0); }catch(e){}
+        if(!visible) return;
+        var end=document.querySelector('.tg-end');
+        if(!end || end.getAttribute('data-gdn216-end')==='1') return;
+        end.setAttribute('data-gdn216-end','1');
+        var title=end.querySelector('.tg-title');
+        var win=title && title.classList.contains('win');
+        GDSnd.play(win?'win':'lose');
+      }catch(e){}
+    },600);
+
+    /* 3.8 同步秒出按钮可用性（跟随 hint 按钮） */
+    if(quickBtn && hintBtn){
+      try{
+        var qTimer=setInterval(function(){
+          if(!gd.isConnected){ clearInterval(qTimer); return; }
+          quickBtn.disabled=!!hintBtn.disabled;
+        },400);
+      }catch(e){}
+    }
+  }
+
+  /* ---------- 4. 启动：扫描已存在的牌桌 + 监听新牌桌 ---------- */
+  function scan(){
+    var gds=document.querySelectorAll(PFX+' .ng-gd#gdRoot');
+    for(var i=0;i<gds.length;i++){
+      try{ enhance(gds[i]); }catch(e){}
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',scan);
+  else scan();
+
+  /* 首屏后延迟再扫一次（应对异步创建的牌桌） */
+  try{ setTimeout(scan,600); setTimeout(scan,1800); }catch(e){}
+
+  /* 轻量全局观察：仅在牌桌容器出现时触发 enhance（不观察属性，避免自触发） */
+  try{
+    var bodyObs=new MutationObserver(function(){
+      var gds=document.querySelectorAll(PFX+' .ng-gd#gdRoot');
+      for(var i=0;i<gds.length;i++){
+        if(gds[i].getAttribute('data-gdn216-ready')!=='1'){ try{ enhance(gds[i]); }catch(e){} }
+      }
+    });
+    bodyObs.observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
+})();
+
+</script>
+<!-- ============ v216 END ============ -->
 </body>
 </html>
 
