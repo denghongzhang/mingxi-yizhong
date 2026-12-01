@@ -20648,6 +20648,153 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 
 </script>
 <!-- ============ v216 END ============ -->
+<!-- ============ v217 BEGIN: 掼蛋艺术层（骨瓷鎏金牌面/墨绿绒布牌桌/鎏金王牌/中心台面/金箔艺术字/玻璃铭牌） ============ -->
+<style id="mx217css">
+/* ========== v217/v136 掼蛋艺术层：骨瓷鎏金 · 墨绿绒布（纯 CSS，零 JS，零布局改动） ========== */
+/* 作用域严格限定在掼蛋牌桌 .ng-gd 内，#ovTradMini 注入时替换为 #ovTradMini / #miniStage */
+/* 只改颜色/背景/边框/阴影/圆角，绝不改 width/height/gap/flex 等布局属性 */
+
+/* ① 牌桌：墨绿绒布 + 顶部柔光 + 细织纹 + 暗角 */
+#ovTradMini .ng-gd{
+  background:
+    radial-gradient(ellipse 120% 74% at 50% 18%, rgba(58,126,92,.34) 0%, rgba(11,30,21,0) 66%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.010) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.014) 0 1px, transparent 1px 3px),
+    linear-gradient(168deg,#173d2e 0%,#102b20 54%,#0a1c15 100%)!important;
+  border-radius:15px!important;
+  box-shadow:inset 0 0 46px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,244,205,.07)!important;
+}
+
+/* ② 骨瓷牌面：多层柔光渐变 + 双层内框 + 细腻投影 */
+#ovTradMini .ng-gd .ng-card{
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,0) 44%),
+    linear-gradient(165deg,#fffdf6 0%,#f7f0dc 52%,#e8dbb6 100%)!important;
+  border:1.3px solid #bfa063!important;
+  border-radius:7px!important;
+  box-shadow:
+    0 2px 6px rgba(0,0,0,.42),
+    inset 0 1px 0 rgba(255,255,255,.96),
+    inset 0 0 0 2px rgba(255,255,255,.26),
+    inset 0 -2px 3px rgba(146,110,48,.20)!important;
+}
+/* 雅致红黑：朱砂红 / 墨黑 */
+#ovTradMini .ng-gd .ng-card.red{ color:#b3271e!important; }
+#ovTradMini .ng-gd .ng-card.black{ color:#1b1916!important; }
+#ovTradMini .ng-gd .ng-card .r,
+#ovTradMini .ng-gd .ng-card .s{ text-shadow:0 1px 0 rgba(255,255,255,.72); }
+
+/* ③ 级牌/王牌：鎏金浮雕 */
+#ovTradMini .ng-gd .ng-card.lv,
+#ovTradMini .ng-gd .ng-card.wild{
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,0) 46%),
+    linear-gradient(160deg,#fff5c8 0%,#eacb6c 54%,#c69831 100%)!important;
+  border-color:#a87c20!important;
+  box-shadow:
+    0 2px 9px rgba(172,122,26,.6),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 0 0 2px rgba(255,249,212,.5)!important;
+}
+
+/* ④ 选中牌：金光抬升 */
+#ovTradMini .ng-gd .ng-card.sel{
+  transform:translateY(-12px)!important;
+  box-shadow:
+    0 10px 18px rgba(0,0,0,.52),
+    0 0 0 2px #f5d976,
+    0 0 18px rgba(245,205,100,.8),
+    inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+
+/* ⑤ 出牌区：椭圆中心台面（柔光 + 金环 + 内阴影） */
+#ovTradMini .ng-gd .gd-center{
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(72,134,100,.24) 0%, rgba(6,22,15,.52) 78%)!important;
+  border:1px solid rgba(226,190,108,.46)!important;
+  border-radius:14px!important;
+  box-shadow:
+    inset 0 2px 14px rgba(0,0,0,.5),
+    inset 0 0 0 3px rgba(226,190,108,.07),
+    0 1px 0 rgba(255,255,255,.05)!important;
+}
+#ovTradMini .ng-gd .gd-center .ph{
+  color:#ecd296!important; letter-spacing:1px;
+  text-shadow:0 1px 3px rgba(0,0,0,.55);
+}
+/* 出牌区里的牌也用骨瓷质感（继承②，这里仅微调叠放阴影） */
+#ovTradMini .ng-gd .gd-center .ng-card.mini{ box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.9)!important; }
+
+/* ⑥ 大牌金箔艺术字（覆盖 v216 描边字） */
+#ovTradMini .ng-gd .gdn-sfxword{
+  font-size:38px!important; letter-spacing:5px!important; line-height:1.1;
+  background:linear-gradient(180deg,#fff9dc 0%,#f4d067 42%,#c8912b 100%)!important;
+  -webkit-background-clip:text!important; background-clip:text!important;
+  -webkit-text-fill-color:transparent!important; color:transparent!important;
+  text-shadow:none!important;
+  filter:drop-shadow(0 0 14px rgba(246,190,64,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.65));
+}
+
+/* ⑦ 座位铭牌：玻璃金边（active 时流光） */
+#ovTradMini .ng-gd .seat{
+  background:linear-gradient(180deg,rgba(255,244,208,.11),rgba(255,244,208,.03))!important;
+  border:1px solid rgba(226,190,108,.4)!important;
+  border-radius:11px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.3);
+}
+#ovTradMini .ng-gd .seat.active{
+  background:linear-gradient(180deg,rgba(245,211,120,.26),rgba(245,211,120,.08))!important;
+  border-color:#f0d488!important;
+  box-shadow:0 0 13px rgba(245,211,120,.55),inset 0 1px 0 rgba(255,255,255,.26)!important;
+}
+
+/* ⑧ 控制按钮：琥珀玉石质感（只改配色，specific 色如 quick/voice 由更高特异性规则保留） */
+#ovTradMini .ng-gd .ctrls .btn{
+  background:linear-gradient(180deg,#f7e9c4,#e3c98c)!important;
+  border:1px solid #b9994f!important;
+  color:#3d2c0a!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.3);
+}
+#ovTradMini .ng-gd .ctrls .btn.quick{
+  background:linear-gradient(180deg,#3fa578,#1f6b4b)!important;
+  color:#fff!important; border-color:#49b587!important;
+}
+#ovTradMini .ng-gd .ctrls .btn.voice{
+  background:linear-gradient(180deg,#aacdee,#4b7cb8)!important;
+  color:#fff!important; border-color:#6d9ad2!important;
+}
+#ovTradMini .ng-gd .ctrls .btn.net{
+  background:linear-gradient(180deg,#dbcaf3,#9474c6)!important;
+  color:#fff!important; border-color:#a98ad8!important;
+}
+#ovTradMini .ng-gd .ctrls .btn:disabled{
+  background:rgba(255,255,255,.08)!important; color:#8a94a6!important;
+  border-color:rgba(255,255,255,.14)!important; box-shadow:none!important;
+}
+
+/* ⑨ 级数条：玉盘质感 */
+#ovTradMini .ng-gd #gdLevel{
+  background:linear-gradient(180deg,rgba(255,246,214,.1),rgba(0,0,0,.22))!important;
+  border:1px solid rgba(226,190,108,.32)!important;
+  border-radius:10px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+
+/* ⑩ 记牌器面板：宣纸质感（v215 面板若存在则艺术化） */
+#ovTradMini .gdn-counter{
+  background:linear-gradient(160deg,rgba(250,244,224,.97),rgba(233,218,180,.97))!important;
+  border:1px solid #b9994f!important;
+  box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 3px rgba(185,153,79,.14)!important;
+}
+#ovTradMini .gdn-counter .gc-cell{
+  background:linear-gradient(160deg,#fffdf6,#f0e4c6)!important;
+  border:1px solid #cbb079!important;
+  border-radius:7px!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+
+</style>
+<!-- ============ v217 END ============ -->
 </body>
 </html>
 
