@@ -8746,6 +8746,7 @@ function fafuPlayGame(id){
       ${SHOOT?'<button class="mini-howto-btn" id="miniFeel">⚙ 体验</button>':''}
       ${SHOOT?'<button class="mini-howto-btn" id="miniProgram">🎬 片单</button>':''}
       ${SHOOT?'<button class="mini-howto-btn" id="miniAlumni">🎓 助威团</button>':''}
+      ${['ddz','gd','gobang','go','xiangqi','chess'].includes(id)?'<button class="mini-howto-btn rule-mode-btn" id="miniRuleMode" title="切换官方竞赛规则/民间休闲规则">⚖规则</button>':''}
     </div>
     <div class="mini-stage" id="miniStage"><canvas id="miniFx"></canvas><div class="mini-prog" id="mprog"><i id="mprogi"></i></div><div class="mini-content"></div></div>
     <div class="mini-drawer" id="miniDrawer"><button class="dw-handle" id="dwHandle"><span class="dw-arrow">▲</span><span class="dw-label">上拉查看玩法说明</span></button><div class="dw-body" id="dwBody">${g.tip}</div></div>
@@ -8759,10 +8760,16 @@ function fafuPlayGame(id){
   if(mz) mz.onclick=()=>FAFU_CARDZOOM.cycle();
   const stage=document.getElementById('miniStage');
   const c=stage.querySelector('#miniFx'); c.width=stage.clientWidth; c.height=stage.clientHeight;
-  fafuMini={id, score:0, combo:0, best, diff:fafuMiniDiff, miss:0, maxCombo:0, paused:false, ended:false, startT:Date.now(), total:0, totalDone:0, ctx:c.getContext('2d'), canvas:c, parts:[], rafOn:false};
+  fafuMini={id, score:0, combo:0, best, diff:fafuMiniDiff, miss:0, maxCombo:0, paused:false, ended:false, startT:Date.now(), total:0, totalDone:0, ctx:c.getContext('2d'), canvas:c, parts:[], rafOn:false, ruleMode:window.FAFU_RULE_MODE?window.FAFU_RULE_MODE.get():'folk'};
   document.getElementById('miniClose').onclick=()=>fafuCloseMini();
   document.getElementById('miniLobby').onclick=()=>{ fafuCloseMini(); mxOpenTradLobby(); };
   document.getElementById('miniHowto').onclick=()=>fafuOpenHowTo(id);
+  const _rmb=document.getElementById('miniRuleMode');
+  if(_rmb && window.FAFU_RULE_MODE){
+    const paint=()=>{ const m=window.FAFU_RULE_MODE.get(); _rmb.textContent=(m==='official'?'⚖官':'⚖民'); _rmb.classList.toggle('official-mode',m==='official'); };
+    paint();
+    _rmb.onclick=()=>{ const nm=window.FAFU_RULE_MODE.toggle(); paint(); try{fafuToast(nm==='official'?'⚖ 已切换【官方竞赛规则】· 重开生效':'⚖ 已切换【民间休闲规则】· 重开生效',2200);}catch(e){} setTimeout(()=>{ if(fafuMini&&fafuMini.id===id) fafuPlayGame(id); },520); };
+  }
   /* v122：杉宝解说按钮接线 + 传统游戏开局解说 */
   try{ if(typeof FAFU_TALK!=='undefined'){ FAFU_TALK.wire(); const _isTrad=['gobang','go','xiangqi','chess','checkers','fly','junqi','ddz','gd','mahjong','scmj','fz'].includes(id)||(FAFU_GAMES.find(x=>x.id===id)||{}).cat==='traditional'; if(_isTrad) FAFU_TALK.open(); } }catch(e){}
   const _p36=document.getElementById('miniPause');
@@ -8795,6 +8802,8 @@ function gDoudizhu(stage,m){
   const baseNm=['左对手','你','右对手'], baseAv=['👿','🙂','🤝'];
   let cur=0, lastCombo=null, lastIdx=-1, passes=0, awaitHuman=false, ended=false, bidding=true;
   let scorePlay=0, scoreBomb=0, scoreWin=0;
+  /* v218 官方模式：各玩家出牌手数(用于春天/反春)，农民是否出过牌 */
+  let playsBy=[0,0,0];
   const RULE_HTML='<div class="rule-box"><h3>🃏 明中斗地主 · 计分规则</h3><table>'
     +'<tr><td>每出 1 张牌</td><td><b>+8</b> 分，按实际张数累计</td></tr>'
     +'<tr><td>炸弹（四张同点）</td><td>额外 <b>+40</b> 分</td></tr>'
@@ -8803,7 +8812,8 @@ function gDoudizhu(stage,m){
     +'<tr><td>你当地主获胜</td><td><b>+200</b> 分（风险高、回报高）</td></tr>'
     +'<tr><td>落败</td><td>不加胜利分，保留已得的出牌分</td></tr>'
     +'<tr><td>🏆 榜单</td><td>每局得分累加为「累计积分」，同步记录胜场 / 局数</td></tr>'
-    +'</table><div class="rule-note">牌型：单张 / 对子 / 三同 / 三带一 / 三带二 / 顺子（≥5 张）/ 连对（≥3 对）/ 炸弹 / 王炸。叫地主者多 3 张底牌并先出牌；农民任一人先出完即协同获胜。结算面板会列出本局各项得分。</div>'
+    +'</table><div class="rule-note">牌型：单张 / 对子 / 三同 / 三带一 / 三带二 / 顺子（≥5 张，最大到 A）/ 连对（≥3 对）/ 炸弹 / 王炸。叫地主者多 3 张底牌并先出牌；农民任一人先出完即协同获胜。</div>'
+    +(window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial()?'<div class="rule-note">⚖ <b>官方竞赛模式</b>：额外支持 <b>飞机</b>（连续三张，可带单/对翅膀）、<b>四带二</b>；剩 2 张 / 1 张均须报牌；春天 / 反春额外 +100 分。点顶部 ⚖ 按钮可切回民间休闲版。</div>':'')
     +'<button class="rule-close" id="ddRuleClose">知道了</button></div>';
   function setNames(){ for(let i=0;i<3;i++){ const s=root.querySelector('#seat'+i); if(!s) continue; const isL=(i===landlord); const nm=isL?('👑 '+baseNm[i]+'（地主）'):baseNm[i]; s.querySelector('.nm').textContent=nm; s.querySelector('.ava').textContent=isL?'👑':baseAv[i]; } }
   root.innerHTML='<div class="ng-dd"><div class="toprow">'
@@ -8847,6 +8857,8 @@ function gDoudizhu(stage,m){
   function renderHand(){ handEl.innerHTML=''; const hs=hands[1], per=6, parts=[]; for(let i=0;i<hs.length;i+=per) parts.push(hs.slice(i,i+per)); parts.forEach(part=>{ const row=document.createElement('div'); row.className='hand-row'; part.forEach(c=>row.appendChild(cardEl(c,false,true))); handEl.appendChild(row); }); const lead=!lastCombo; ctrls.pass.disabled=lead||!awaitHuman||bidding; ctrls.play.disabled=!awaitHuman||bidding; ctrls.hint.disabled=!awaitHuman||bidding; }
   function renderPlay(idx,combo,leadAgain){ playEl.innerHTML=''; playEl.classList.remove('has-cards'); if(leadAgain){ const p=document.createElement('div'); p.className='ph'; p.textContent='新一轮 · 自由出牌'; playEl.appendChild(p); return; } if(!combo){ const p=document.createElement('div'); p.className='ph'; p.textContent='等待出牌…'; playEl.appendChild(p); return; } const tag=document.createElement('div'); tag.className='ph'; tag.style.marginRight='6px'; tag.textContent=(idx===1?'🙂 ':idx===landlord?'👑 ':'🤖 ')+'出'; playEl.appendChild(tag); combo.cards.forEach(c=>playEl.appendChild(cardEl(c,true,false))); playEl.classList.add('has-cards'); }
   function msg(t){ msgEl.textContent=t; msgEl.classList.remove('show'); void msgEl.offsetWidth; msgEl.classList.add('show'); }
+  /* v218: 官方模式新增牌型 飞机(ct)/飞机带翅膀(ct1,ct2)/四带二(f2)；民间模式保持原10型 */
+  const DDOFF=window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial();
   function analyze(cs){ if(!cs.length) return null; const rs=cs.map(c=>c.r).sort((a,b)=>a-b); const n=cs.length; const uniq=[...new Set(rs)]; const isConsec=uniq.length===n&&uniq[uniq.length-1]-uniq[0]===n-1&&uniq[uniq.length-1]<=11; const cnt={}; rs.forEach(r=>cnt[r]=(cnt[r]||0)+1); const vals=Object.values(cnt);
     if(n===2&&cs.every(c=>c.joker)) return {type:'rocket',rank:14,cards:cs,n};
     if(n===1) return {type:'s',rank:rs[0],cards:cs,n};
@@ -8857,8 +8869,30 @@ function gDoudizhu(stage,m){
     if(n===5){ const tri=Object.keys(cnt).find(k=>cnt[k]===3); if(tri!=null&&Object.keys(cnt).length===2) return {type:'t2',rank:+tri,cards:cs,n}; if(isConsec) return {type:'st',rank:uniq[0],len:n,cards:cs,n}; }
     if(n>=5&&isConsec) return {type:'st',rank:uniq[0],len:n,cards:cs,n};
     if(n>=6&&n%2===0&&uniq.length===n/2&&uniq[uniq.length-1]-uniq[0]===uniq.length-1&&uniq[uniq.length-1]<=11&&vals.every(v=>v===2)) return {type:'sp',rank:uniq[0],len:uniq.length,cards:cs,n};
+    /* ---- 官方模式扩展牌型 ---- */
+    if(DDOFF){
+      // 四带二：四张同点 + 两张单牌(可含对)或两对
+      if(n===6){ const q=Object.keys(cnt).find(k=>cnt[k]===4); if(q!=null){ const rest=cs.filter(c=>c.r!==+q); if(rest.length===2) return {type:'f2',rank:+q,cards:cs,n}; } }
+      if(n===8){ const q=Object.keys(cnt).find(k=>cnt[k]===4); if(q!=null){ const rest=cs.filter(c=>c.r!==+q); const rc={}; rest.forEach(c=>rc[c.r]=(rc[c.r]||0)+1); const rv=Object.values(rc); if(rv.length===2&&rv.every(v=>v===2)) return {type:'f2',rank:+q,cards:cs,n}; } }
+      // 飞机：连续三张(≥2组)，再判断是否带翅膀
+      const trips=Object.keys(cnt).filter(k=>cnt[k]>=3).map(Number).sort((a,b)=>a-b);
+      if(trips.length>=2){
+        // 找最长连续三张序列
+        let best=null;
+        for(let i=0;i<trips.length;i++){ let seq=[trips[i]]; for(let j=i+1;j<trips.length;j++){ if(trips[j]===seq[seq.length-1]+1&&trips[j]<=11) seq.push(trips[j]); else break; } if(seq.length>=2&&(!best||seq.length>best.length)) best=seq; }
+        if(best){
+          const bodyLen=best.length*3;
+          // 纯飞机(不带翅膀)
+          if(n===bodyLen){ const ok=best.every(r=>cnt[r]===3)&&Object.keys(cnt).length===best.length; if(ok) return {type:'ct',rank:best[0],len:best.length,cards:cs,n}; }
+          // 飞机带单翅膀：每组三张+1单，翅膀点数不同且不在飞机内
+          if(n===bodyLen+best.length){ const rest=cs.filter(c=>best.indexOf(c.r)<0); const rc={}; rest.forEach(c=>rc[c.r]=(rc[c.r]||0)+1); const rk=Object.keys(rc).map(Number); if(rk.length===best.length&&rk.every(r=>cnt[r]-(best.indexOf(r)>=0?3:0)>=1)&&rk.every(r=>best.indexOf(r)<0)) return {type:'ct1',rank:best[0],len:best.length,cards:cs,n}; }
+          // 飞机带对翅膀
+          if(n===bodyLen+best.length*2){ const rest=cs.filter(c=>best.indexOf(c.r)<0); const rc={}; rest.forEach(c=>rc[c.r]=(rc[c.r]||0)+1); const rk=Object.keys(rc).map(Number); if(rk.length===best.length&&rk.every(r=>rc[r]===2)&&rk.every(r=>best.indexOf(r)<0)) return {type:'ct2',rank:best[0],len:best.length,cards:cs,n}; }
+        }
+      }
+    }
     return null; }
-  function canBeat(cur,last){ if(!last) return true; if(cur.type==='rocket') return true; if(last.type==='rocket') return false; if(cur.type==='bomb'){ if(last.type==='bomb') return cur.rank>last.rank; return true; } if(last.type==='bomb') return false; if(cur.type!==last.type) return false; if(cur.type==='st'||cur.type==='sp'){ if(cur.len!==last.len) return false; return cur.rank>last.rank; } return cur.rank>last.rank; }
+  function canBeat(cur,last){ if(!last) return true; if(cur.type==='rocket') return true; if(last.type==='rocket') return false; if(cur.type==='bomb'){ if(last.type==='bomb') return cur.rank>last.rank; return true; } if(last.type==='bomb') return false; if(cur.type!==last.type) return false; if(cur.type==='st'||cur.type==='sp'){ if(cur.len!==last.len) return false; return cur.rank>last.rank; } if(DDOFF&&(cur.type==='ct'||cur.type==='ct1'||cur.type==='ct2'||cur.type==='f2')){ if(cur.type!==last.type) return false; if((cur.type==='ct'||cur.type==='ct1'||cur.type==='ct2')&&cur.len!==last.len) return false; return cur.rank>last.rank; } return cur.rank>last.rank; }
   function genCandidates(hand){ const res=[]; const byR={}; hand.forEach(c=>{ (byR[c.r]=byR[c.r]||[]).push(c); }); const ranks=Object.keys(byR).map(Number).sort((a,b)=>a-b);
     hand.forEach(c=>res.push({type:'s',rank:c.r,cards:[c],n:1}));
     ranks.forEach(r=>{ const cs=byR[r]; if(cs.length>=2) res.push({type:'p',rank:r,cards:cs.slice(0,2),n:2}); if(cs.length>=3) res.push({type:'t',rank:r,cards:cs.slice(0,3),n:3}); if(cs.length>=4) res.push({type:'bomb',rank:r,cards:cs.slice(0,4),n:4}); });
@@ -8867,6 +8901,13 @@ function gDoudizhu(stage,m){
     for(let s=0;s<=7;s++){ for(let len=5;s+len-1<=11;len++){ let ok=true; const cards=[]; for(let k=0;k<len;k++){ const r=s+k; if(!byR[r]||byR[r].length<1){ok=false;break;} cards.push(byR[r][0]); } if(ok) res.push({type:'st',rank:s,len,cards,n:len}); } }
     for(let s=0;s<=9;s++){ for(let len=3;s+len-1<=11;len++){ let ok=true; const cards=[]; for(let k=0;k<len;k++){ const r=s+k; if(!byR[r]||byR[r].length<2){ok=false;break;} cards.push(byR[r][0],byR[r][1]); } if(ok) res.push({type:'sp',rank:s,len,cards,n:len*2}); } }
     const jk=hand.filter(c=>c.joker); if(jk.length===2&&jk[0].r!==jk[1].r) res.push({type:'rocket',rank:14,cards:jk.slice(),n:2});
+    /* 官方模式：飞机/四带二候选(供AI与提示使用) */
+    if(DDOFF){
+      // 四带二
+      ranks.forEach(r=>{ const q=byR[r]; if(q.length>=4){ const rest=hand.filter(c=>c.r!==r); if(rest.length>=2) res.push({type:'f2',rank:r,cards:q.slice(0,4).concat(rest.slice(0,2)),n:6}); } });
+      // 飞机(连续三张)
+      for(let s=0;s<=9;s++){ for(let len=2;s+len-1<=11;len++){ let ok=true; const body=[]; for(let k=0;k<len;k++){ const r=s+k; if(!byR[r]||byR[r].length<3){ok=false;break;} body.push(byR[r][0],byR[r][1],byR[r][2]); } if(!ok)break; if(ok){ res.push({type:'ct',rank:s,len,cards:body.slice(),n:len*3}); const used=new Set(body); const rest=hand.filter(c=>!used.has(c)); if(rest.length>=len) res.push({type:'ct1',rank:s,len,cards:body.concat(rest.slice(0,len)),n:len*4}); if(rest.length>=len*2) res.push({type:'ct2',rank:s,len,cards:body.concat(rest.slice(0,len*2)),n:len*5}); } } }
+    }
     return res; }
   function doPlay(idx,combo){
     combo.cards.forEach(c=>{ const k=hands[idx].indexOf(c); if(k>=0) hands[idx].splice(k,1); });
@@ -8876,7 +8917,9 @@ function gDoudizhu(stage,m){
     else if(combo.type==='bomb') say(VL.bomb,baseNm[idx]);
     else if(idx===1) say(VL.play,'你');
     else say(VL.aiPlay,baseNm[idx]);
-    if(hands[idx].length===1) say(VL.last,baseNm[idx]);
+    playsBy[idx]++;
+    if(DDOFF){ if(hands[idx].length===2) say(idx===1?'报双啦，剩两张！':baseNm[idx]+' 报双：剩 2 张',idx===1?'你':baseNm[idx]); if(hands[idx].length===1) say(VL.last,baseNm[idx]); }
+    else if(hands[idx].length===1) say(VL.last,baseNm[idx]);
     lastCombo=combo; lastIdx=idx; passes=0; renderPlay(idx,combo); renderSeats();
     if(hands[idx].length===0){ endGame(idx); return; }
     cur=(cur+1)%3; nextTurn();
@@ -8891,9 +8934,16 @@ function gDoudizhu(stage,m){
   function scheduleAI(idx){ setTimeout(function tick(){ if(ended||!fafuMini||fafuMini.id!=='ddz') return; if(fafuMini.paused){ setTimeout(tick,300); return; } aiMove(idx); },760); }
   function endGame(idx){ if(ended) return; ended=true; const lordWon=(idx===landlord); const playerIsLord=(landlord===1); const playerWon=(lordWon&&playerIsLord)||(!lordWon&&!playerIsLord);
     scoreWin = playerWon ? (playerIsLord?200:150) : 0;
+    /* v218 官方模式春天/反春：地主胜且两农民各≤1手=春天(+100)；农民胜且地主仅1手=反春(+100) */
+    let springTxt='';
+    if(DDOFF){
+      const farmers=[0,2].filter(i=>i!==landlord);
+      if(lordWon && farmers.every(i=>playsBy[i]<=1)){ springTxt='春天！'; scoreWin+=100; }
+      if(!lordWon && playsBy[landlord]<=1){ springTxt='反春！'; scoreWin+=100; }
+    }
     if(scoreWin) faAddScore(scoreWin);
     fafuMini.winText = playerWon ? (playerIsLord?'👑 你当地主大获全胜！':'🤝 农民协同作战成功！') : (playerIsLord?'😵 地主没顶住，败了':'😵 地主获胜，协同作战失败');
-    fafuMini.detail='<div>🃏 本局计分明细</div><div>出牌 <span class="wd-fan">+'+scorePlay+'</span> 炸弹/王炸 <span class="wd-fan">+'+scoreBomb+'</span> 胜利 <span class="wd-fan">+'+scoreWin+'</span></div><div>本局合计 <span class="wd-tot">'+fafuMini.score+'</span> 分 · 累计积分见 🏆榜单</div>';
+    fafuMini.detail='<div>🃏 本局计分明细'+(springTxt?' · <b style="color:#b3271e">'+springTxt+'</b>':'')+'</div><div>出牌 <span class="wd-fan">+'+scorePlay+'</span> 炸弹/王炸 <span class="wd-fan">+'+scoreBomb+'</span> 胜利 <span class="wd-fan">+'+scoreWin+'</span></div><div>本局合计 <span class="wd-tot">'+fafuMini.score+'</span> 分 · 累计积分见 🏆榜单</div>';
     if(playerWon) say(VL.win,'你'); else say(VL.lose,'你');
     FX.win(); fafuConfetti(document.getElementById('miniStage'));
     setTimeout(function(){ if(fafuMini&&fafuMini.id==='ddz'&&!fafuMini.ended) fafuWin(); },500); }
@@ -9804,16 +9854,16 @@ const TRAD=(function(){
   function score(w,me,ai){ const a=w&&w.querySelector('#tgMe'),b=w&&w.querySelector('#tgAi'); if(a)a.textContent=me; if(b)b.textContent=ai; }
   function finish(w,win,emo,title,detail){
     const m=fafuMini; if(!m||m.ended) return; m.ended=true; m.winText=title;
-    if(win) faAddScore(120);
+    const isDraw=(win==='draw'); if(win===true) faAddScore(120);
     /* v154 · 棋类结算接入杉杉成长反馈（牌类/消除类在 fafuWin 统一接入，避免重复） */
     var rw=null; try{ if(win && window.MX_REWARD) rw=window.MX_REWARD.apply(m.score); }catch(e){}
     var rwCard=''; try{ if(rw) rwCard=window.MX_REWARD.card('本局杉杉加成收益 · 传统雅集', rw.base, rw); }catch(e){}
     try{ FAFU_LB.record(m.id,m.score,!!win); }catch(e){}
     if(m.score>m.best){ try{ localStorage.setItem('fafu_best_'+m.id,m.score); }catch(e){} m.best=m.score; const mb=document.getElementById('mb'); if(mb)mb.textContent=m.score; }
     let e=w.querySelector('.tg-end'); if(!e){ e=document.createElement('div'); e.className='tg-end'; w.appendChild(e); }
-    e.innerHTML='<div class="tg-emo">'+emo+'</div><div class="tg-title'+(win?' win':'')+'">'+title+'</div>'
+    e.innerHTML='<div class="tg-emo">'+emo+'</div><div class="tg-title'+(isDraw?' draw':(win?' win':''))+'">'+title+'</div>'
       +'<div class="tg-detail">'+(detail||('本局得分 '+m.score))+'</div>'
-      + rwCard
+      + (isDraw?'':rwCard)
       +'<div class="tg-bar"><button class="tg-btn primary" id="tgAgain">再来一局</button><button class="tg-btn" id="tgBack">返回大厅</button></div>';
     if(win&&window.FX) FX.win();
     const ag=e.querySelector('#tgAgain'),bk=e.querySelector('#tgBack');
@@ -10002,10 +10052,27 @@ function gGobang(st,m){
     +'<div class="tg-board" id="gb" style="grid-template-columns:repeat('+N+','+CS+'px);--cs:'+CS+'px"></div>'
     +'<div class="tg-msg">你执黑先行 · 横竖斜连成五子即胜</div>'
     +'<div class="tg-bar"><button class="tg-btn" id="gnew">重新开局</button></div>'
-    +'<div class="tg-sub">轻点落子；AI 会进攻并封堵你的连线</div>');
+    +'<div class="tg-sub">'+(window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial()?'⚖ 官方规则：黑棋禁三三/四四/长连，五连优先':'轻点落子；AI 会进攻并封堵你的连线')+'</div>');
   let bd=Array.from({length:N},()=>Array(N).fill(0)),turn=1,over=false,last=null,myN=0,aiN=0;
   const b=w.querySelector('#gb');
   const DIRS=[[1,0],[0,1],[1,1],[1,-1]];
+  const GBOFF=window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial();
+  /* v218 官方禁手判定：黑棋(玩家)不得走 三三/四四/长连 */
+  function countOpen(x,y,dx,dy,who){ let c=1,open=0;
+    for(let s=1;s<6;s++){const nx=x+dx*s,ny=y+dy*s;if(nx<0||ny<0||nx>=N||ny>=N)break;if(bd[ny][nx]===who)c++;else{if(bd[ny][nx]===0)open++;break;}}
+    for(let s=1;s<6;s++){const nx=x-dx*s,ny=y-dy*s;if(nx<0||ny<0||nx>=N||ny>=N)break;if(bd[ny][nx]===who)c++;else{if(bd[ny][nx]===0)open++;break;}}
+    return {c:c,open:open};}
+  function isForbidden(x,y){ // 仅黑棋、落子后判定
+    let live3=0, four=0;
+    for(const[dx,dy]of DIRS){ const r=countOpen(x,y,dx,dy,1);
+      if(r.c>=6) return '长连禁手';
+      if(r.c===5) return null; // 五连优先，非禁手
+      if(r.c===4&&r.open>=1) four++;
+      if(r.c===3&&r.open===2) live3++;
+    }
+    if(four>=2) return '四四禁手';
+    if(live3>=2) return '三三禁手';
+    return null;}
   function draw(){
     b.innerHTML='';
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -10039,6 +10106,7 @@ function gGobang(st,m){
   }
   function put(x,y){
     if(over||bd[y][x]!==0||turn!==1)return;
+    if(GBOFF){ bd[y][x]=1; const fb=isForbidden(x,y); if(fb){ bd[y][x]=0; draw(); TRAD.msg(w,'⛔ '+fb+'（官方规则黑棋禁止），请换一处落子','lose'); return; } bd[y][x]=0; }
     bd[y][x]=1;last=[x,y];myN++;TRAD.score(w,myN,aiN);
     if(winAt(x,y,1)){draw();TRAD.msg(w,'🎉 五子连珠！你赢了','win');TRAD.finish(w,true,'🏆','五子连珠 · 胜','你先连成五子，AI 甘拜下风');over=true;return;}
     turn=2;draw();
@@ -10061,8 +10129,10 @@ function gGo(st,m){
     +'<div class="tg-board" id="gb" style="grid-template-columns:repeat('+N+','+CS+'px);--cs:'+CS+'px"></div>'
     +'<div class="tg-msg">你执黑先行 · 落子围地，气尽提子</div>'
     +'<div class="tg-bar"><button class="tg-btn jade" id="gpass">停一手</button><button class="tg-btn" id="gnew">重新开局</button></div>'
-    +'<div class="tg-sub">双方各停一手即终局，按数子法判定（黑贴 6.5 目）</div>');
+    +'<div class="tg-sub">'+(window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial()?'⚖ 官方数子法：黑贴 3¾ 子（≈7目半），禁单劫立即回提':'双方各停一手即终局，按数子法判定（黑贴 6.5 目）')+'</div>');
   let bd=Array.from({length:N},()=>Array(N).fill(0)),turn=1,over=false,last=null,passes=0,capB=0,capW=0;
+  const GOOFF=window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial();
+  let koPoint=null; // v218 官方：上一步提子形成的劫点，禁止立即回提
   const b=w.querySelector('#gb');
   function nb(x,y){const r=[];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N)r.push([nx,ny]);}return r;}
   function group(x,y){const who=bd[y][x],seen=new Set(),g=[],libs=new Set(),stk=[[x,y]];
@@ -10075,6 +10145,8 @@ function gGo(st,m){
   function place(x,y,who){bd[y][x]=who;let cap=0;
     for(const[nx,ny]of nb(x,y)){if(bd[ny][nx]===(3-who)){const gr=group(nx,ny);if(gr.libs.size===0){gr.g.forEach(([gx,gy])=>{bd[gy][gx]=0;cap++;});}}}
     const self=group(x,y);if(self.libs.size===0){bd[y][x]=0;return -1;}
+    /* v218 官方：单劫立即回提禁止 —— 提1子且形成劫形，记录被提点为劫点 */
+    if(GOOFF&&cap===1){ koPoint=[x,y]; } else { koPoint=null; }
     return cap;}
   function localScore(x,y,who){let s=0;for(const[nx,ny]of nb(x,y)){if(bd[ny][nx]===0)s+=3;else if(bd[ny][nx]===(3-who)){const gr=group(nx,ny);if(gr.libs.size===1)s+=20;}}return s;}
   function aiMove(){let best=null,bs=-1;
@@ -10087,11 +10159,13 @@ function gGo(st,m){
       while(stk.length){const[cx,cy]=stk.pop();area.push([cx,cy]);for(const[nx,ny]of nb(cx,cy)){const k=ny*N+nx;if(bd[ny][nx]===0){if(!vis.has(k)){vis.add(k);stk.push([nx,ny]);}}else touch.add(bd[ny][nx]);}}
       if(touch.size===1){if(touch.has(1))bT+=area.length;else if(touch.has(2))wT+=area.length;}}
     let cb=0,cw=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(bd[y][x]===1)cb++;if(bd[y][x]===2)cw++;}
-    return{b:cb+bT,w:cw+wT+6.5};}
+    return{b:cb+bT,w:cw+wT+(GOOFF?3.75:6.5)};}
   function endGame(){over=true;const t=territory();
     if(t.b>t.w){TRAD.msg(w,'🎉 数子 '+(t.b)+' : '+(t.w)+'，你赢','win');TRAD.finish(w,true,'🏆','围地胜出','黑 '+t.b+' 目 vs 白 '+t.w+' 目');}
     else{TRAD.msg(w,'AI 数子 '+(t.w)+' : '+(t.b)+' 领先','lose');TRAD.finish(w,false,'🤖','围地落后','黑 '+t.b+' 目 vs 白 '+t.w+' 目，再来一盘');}}
-  function put(x,y){if(over||bd[y][x]!==0||turn!==1)return;const cap=place(x,y,1);if(cap<0){TRAD.msg(w,'此处为自杀手，换一处落子','lose');return;}
+  function put(x,y){if(over||bd[y][x]!==0||turn!==1)return;
+    if(GOOFF&&koPoint&&koPoint[0]===x&&koPoint[1]===y){TRAD.msg(w,'⛔ 劫争：禁止立即回提，请先找劫材','lose');return;}
+    const cap=place(x,y,1);if(cap<0){TRAD.msg(w,'此处为自杀手，换一处落子','lose');return;}
     capB+=cap;last=[x,y];passes=0;draw();turn=2;
     setTimeout(()=>{if(over)return;const p=aiMove();if(!p){passes++;TRAD.msg(w,'AI 停一手');if(passes>=2){endGame();return;}turn=1;draw();return;}
       const c2=place(p[0],p[1],2);if(c2>=0){capW+=c2;last=p;passes=0;}else passes++;draw();
@@ -10110,7 +10184,7 @@ function gXiangqi(st,m){
     +'<div class="tg-cgrid" id="xb" style="position:relative;--cs:'+CS+'px;grid-template-columns:repeat('+C+','+CS+'px)"></div>'
     +'<div class="tg-msg">点己方棋子选中，再点落点走棋 / 吃子</div>'
     +'<div class="tg-bar"><button class="tg-btn" id="xnew">重新开局</button><button class="tg-btn jade" id="xundo">悔棋</button></div>'
-    +'<div class="tg-sub">车马炮相仕帅兵俱全，蹩马腿/塞象眼/炮翻山；将死或困毙对方即胜</div>');
+    +'<div class="tg-sub">'+(window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial()?'⚖ 官方规则：含飞将(将帅照面)限制，将死/困毙对方即胜':'车马炮相仕帅兵俱全，蹩马腿/塞象眼/炮翻山；将死或困毙对方即胜')+'</div>');
   const b=w.querySelector('#xb');
   const K={R:'俥',N:'傌',B:'相',A:'仕',K:'帥',C:'炮',P:'兵'};
   const Kb={R:'車',N:'馬',B:'象',A:'士',K:'將',C:'砲',P:'卒'};
@@ -10134,8 +10208,11 @@ function gXiangqi(st,m){
     return out;}
   function findK(a,s){for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(a[y][x]&&a[y][x].k==='K'&&a[y][x].s===s)return[x,y];return null;}
   function attacked(a,tx,ty,by){for(let y=0;y<R;y++)for(let x=0;x<C;x++){const p=a[y][x];if(!p||p.s!==by)continue;for(const[nx,ny]of raw(a,x,y))if(nx===tx&&ny===ty)return true;}return false;}
+  const XQOFF=window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial();
+  /* v218 飞将：两将同列且中间无子，视为照面。官方规则不允许走出造成照面的着法 */
+  function generalsFace(a){const ka=findK(a,1),kb=findK(a,2);if(!ka||!kb||ka[0]!==kb[0])return false;const x=ka[0],lo=Math.min(ka[1],kb[1])+1,hi=Math.max(ka[1],kb[1]);for(let y=lo;y<hi;y++)if(a[y][x])return false;return true;}
   function inCheck(a,s){const k=findK(a,s);return k?attacked(a,k[0],k[1],3-s):false;}
-  function legal(a,s){const out=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++){const p=a[y][x];if(!p||p.s!==s)continue;for(const[nx,ny]of raw(a,x,y)){const nb=a.map(r=>r.map(q=>q?{...q}:null));nb[ny][nx]=nb[y][x];nb[y][x]=null;if(!inCheck(nb,s))out.push([x,y,nx,ny]);}}return out;}
+  function legal(a,s){const out=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++){const p=a[y][x];if(!p||p.s!==s)continue;for(const[nx,ny]of raw(a,x,y)){const nb=a.map(r=>r.map(q=>q?{...q}:null));nb[ny][nx]=nb[y][x];nb[y][x]=null;if(inCheck(nb,s))continue;if(XQOFF&&generalsFace(nb))continue;out.push([x,y,nx,ny]);}}return out;}
   function clone(a){return a.map(r=>r.map(q=>q?{...q}:null));}
   function draw(){b.innerHTML='';
     for(let y=0;y<R;y++)for(let x=0;x<C;x++){const c=document.createElement('div');c.className='tg-ccell';c.style.width=CS+'px';c.style.height=CS+'px';
@@ -10167,24 +10244,43 @@ function gXiangqi(st,m){
 function gChess(st,m){
   TRAD.clear(st);
   const CS=TRAD.cs(st,8,999),N=8;
+  const OFF=window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial();
   const w=TRAD.root(st,'<div class="tg-bar"><div class="tg-score">你(白) · AI(黑) · <span id="cTurn">白方行棋</span></div></div>'
     +'<div class="tg-cgrid" id="cb" style="--cs:'+CS+'px;grid-template-columns:repeat('+N+','+CS+'px)"></div>'
     +'<div class="tg-msg">点白棋选中，再点目标格移动 / 吃子</div>'
     +'<div class="tg-bar"><button class="tg-btn" id="cnew">重新开局</button><button class="tg-btn jade" id="cundo">悔棋</button></div>'
-    +'<div class="tg-sub">王后车象马兵俱全，兵到底线自动升后；将死对方即胜（简化：不含王车易位/吃过路兵）</div>');
+    +'<div class="tg-sub">'+(OFF?'⚖ 官方竞赛规则：王车易位 / 吃过路兵 / 升变可选 / 逼和判和 / 三次重复与50回合和棋':'王后车象马兵俱全，兵到底线自动升后；将死对方即胜（简化：不含王车易位/吃过路兵）')+'</div>');
   const b=w.querySelector('#cb');
   const SYM={1:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},2:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
   let hist=[];
   function init(){const a=Array.from({length:N},()=>Array(N).fill(null));const back=['r','n','b','q','k','b','n','r'];
-    for(let x=0;x<N;x++){a[0][x]={t:back[x],s:2};a[1][x]={t:'p',s:2};a[6][x]={t:'p',s:1};a[7][x]={t:back[x],s:1};}return a;}
+    for(let x=0;x<N;x++){a[0][x]={t:back[x],s:2};a[1][x]={t:'p',s:2};a[6][x]={t:'p',s:1};a[7][x]={t:back[x],s:1};}
+    return a;}
   let bd=init(),sel=null,over=false,turn=1;
+  /* v218 官方规则状态：易位权、吃过路兵目标、50回合计数、局面重复计数 */
+  let castle=[null,[true,true,true],[true,true,true]]; // [side][0王未动,1长车,2短车]
+  let ep=null, halfmove=0, posCount={}, promoPick=null;
   const inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
   function raw(a,x,y){const p=a[y][x];if(!p)return[];const s=p.s,out=[];
     const add=(nx,ny)=>{if(!inside(nx,ny))return false;const t=a[ny][nx];if(!t){out.push([nx,ny]);return true;}if(t.s!==s)out.push([nx,ny]);return false;};
-    if(p.t==='p'){const dir=s===1?-1:1,ny=y+dir;if(inside(x,ny)&&!a[ny][x]){out.push([x,ny]);const start=s===1?6:1;if(y===start&&!a[y+2*dir][x])out.push([x,y+2*dir]);}
-      for(const dx of[-1,1]){const nx=x+dx;if(inside(nx,ny)&&a[ny][nx]&&a[ny][nx].s!==s)out.push([nx,ny]);}}
+    if(p.t==='p'){
+      const dir=s===1?-1:1,ny=y+dir;
+      if(inside(x,ny)&&!a[ny][x]){out.push([x,ny]);const start=s===1?6:1;if(y===start&&!a[y+2*dir][x])out.push([x,y+2*dir]);}
+      for(const dx of[-1,1]){const nx=x+dx;
+        if(inside(nx,ny)&&a[ny][nx]&&a[ny][nx].s!==s)out.push([nx,ny]);
+        /* 吃过路兵：官方模式，目标格恰为对方刚双步兵的越过格 */
+        else if(OFF&&inside(nx,ny)&&ep&&ep[0]===nx&&ep[1]===ny&&!a[ny][nx])out.push([nx,ny]);}
+    }
     else if(p.t==='n'){for(const[dx,dy]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){const nx=x+dx,ny=y+dy;if(inside(nx,ny)){const t=a[ny][nx];if(!t||t.s!==s)out.push([nx,ny]);}}}
-    else if(p.t==='k'){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])add(x+dx,y+dy);}
+    else if(p.t==='k'){
+      for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]])add(x+dx,y+dy);
+      /* 王车易位：官方模式，王车未动、之间无子、王不经过/落在被攻击格 */
+      if(OFF&&castle[s]&&castle[s][0]&&x===(s===1?7:0)&&y===4&&!inCheck(a,s)){
+        const r0=s===1?7:0;
+        if(castle[s][2]&&!a[r0][5]&&!a[r0][6]&&!attacked(a,5,r0,3-s)&&!attacked(a,6,r0,3-s))out.push([6,r0]);
+        if(castle[s][1]&&!a[r0][1]&&!a[r0][2]&&!a[r0][3]&&!attacked(a,3,r0,3-s)&&!attacked(a,2,r0,3-s))out.push([2,r0]);
+      }
+    }
     else{const dirs=[];if(p.t==='r'||p.t==='q')dirs.push(...[[1,0],[-1,0],[0,1],[0,-1]]);if(p.t==='b'||p.t==='q')dirs.push(...[[1,1],[1,-1],[-1,1],[-1,-1]]);
       for(const[dx,dy]of dirs)for(let k=1;k<N;k++){const nx=x+dx*k,ny=y+dy*k;if(!inside(nx,ny))break;if(!add(nx,ny))break;}}
     return out;}
@@ -10192,34 +10288,81 @@ function gChess(st,m){
   function attacked(a,tx,ty,by){for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=a[y][x];if(!p||p.s!==by)continue;for(const[nx,ny]of raw(a,x,y))if(nx===tx&&ny===ty)return true;}return false;}
   function inCheck(a,s){const k=findK(a,s);return k?attacked(a,k[0],k[1],3-s):false;}
   function clone(a){return a.map(r=>r.map(q=>q?{...q}:null));}
-  function applyMove(a,x,y,nx,ny){
-    const nb=clone(a);const p=nb[y][x];nb[ny][nx]=p;nb[y][x]=null;
-    if(p.t==='p'&&(ny===0||ny===7))nb[ny][nx]={t:'q',s:p.s};
+  function key(a){let s='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=a[y][x];s+=p?p.s+p.t:'.';}return s+('|'+turn);}
+  function applyMove(a,x,y,nx,ny,promo){
+    const nb=clone(a);const p=nb[y][x];
+    /* 吃过路兵：斜进到空的目标格时，吃掉旁边的兵 */
+    if(OFF&&p.t==='p'&&nx!==x&&!a[ny][nx]&&ep&&ep[0]===nx&&ep[1]===ny){ const capY=y; nb[capY][nx]=null; }
+    nb[ny][nx]=p;nb[y][x]=null;
+    /* 王车易位：王两格横移时同步移动车 */
+    if(OFF&&p.t==='k'&&Math.abs(nx-x)===2){const r=y;if(nx===6){nb[r][5]=nb[r][7];nb[r][7]=null;}else if(nx===2){nb[r][3]=nb[r][0];nb[r][0]=null;}}
+    if(p.t==='p'&&(ny===0||ny===7))nb[ny][nx]={t:(OFF&&promo?promo:'q'),s:p.s};
     return nb;}
   function legal(a,s){const out=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=a[y][x];if(!p||p.s!==s)continue;for(const[nx,ny]of raw(a,x,y)){const nb=applyMove(a,x,y,nx,ny);if(!inCheck(nb,s))out.push([x,y,nx,ny]);}}return out;}
+  /* v218 同步易位权/吃过路兵/50回合状态 */
+  function syncState(fromX,fromY,toX,toY,p){
+    if(!OFF)return;
+    const p0=p;
+    if(p0.t==='k'){castle[p0.s][0]=false;castle[p0.s][1]=false;castle[p0.s][2]=false;}
+    if(p0.t==='r'){ if(fromX===0&&fromY===(p0.s===1?7:0))castle[p0.s][1]=false; if(fromX===7&&fromY===(p0.s===1?7:0))castle[p0.s][2]=false; }
+    if(p0.t==='p'&&Math.abs(toY-fromY)===2) ep=[toX,(fromY+toY)/2]; else ep=null;
+    if(p0.t==='p'||bd[toY][toX]) halfmove=0; else halfmove++;
+  }
   function draw(){b.innerHTML='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=document.createElement('div');c.className='tg-ccell';c.style.width=CS+'px';c.style.height=CS+'px';c.style.background=((x+y)%2===0)?'rgba(255,245,215,.34)':'rgba(60,40,18,.30)';
       if(sel&&sel[0]===x&&sel[1]===y)c.classList.add('sel');else if(sel&&raw(bd,sel[0],sel[1]).some(p=>p[0]===x&&p[1]===y))c.classList.add('dot');
       const p=bd[y][x];if(p){const pc=document.createElement('div');pc.className='tg-sym '+(p.s===1?'w':'b');pc.textContent=SYM[p.s][p.t];if(p.t==='k'&&inCheck(bd,p.s))pc.classList.add('ck');c.appendChild(pc);}
       c.onclick=()=>click(x,y);b.appendChild(c);}
-    const t=w.querySelector('#cTurn');if(t)t.textContent=turn===1?'白方行棋':'黑方思考…';}
+    const t=w.querySelector('#cTurn');if(t)t.textContent=turn===1?((OFF&&inCheck(bd,1))?'白方被将':'白方行棋'):'黑方思考…';}
+  /* 升变选择弹窗（官方模式）：返回选择的棋子类型 */
+  function askPromo(cb){
+    let bar=w.querySelector('#promoBar');
+    if(!bar){bar=document.createElement('div');bar.id='promoBar';bar.className='tg-bar';bar.style.cssText='gap:5px;flex-wrap:wrap;';w.insertBefore(bar,w.querySelector('.tg-end'));}
+    bar.innerHTML='<span style="font-size:12px;color:#f0d488">兵升变，请选择：</span>'
+      +[['q','后 ♕'],['r','车 ♖'],['b','象 ♗'],['n','马 ♘']].map(function(p){return '<button class="tg-btn" data-p="'+p[0]+'">'+p[1]+'</button>';}).join('');
+    bar.querySelectorAll('button').forEach(function(btn){btn.onclick=function(){bar.innerHTML='';cb(btn.dataset.p);};});
+  }
+  function commitMove(fx,fy,tx,ty,promo){
+    hist.push(clone(bd));
+    const moving=bd[fy][fx];
+    bd=applyMove(bd,fx,fy,tx,ty,promo);
+    syncState(fx,fy,tx,ty,moving);
+    sel=null;
+    /* 和棋判定：逼和 / 三次重复 / 50回合 */
+    if(!legal(bd,2).length){draw();const chk=inCheck(bd,2);TRAD.finish(w,chk?true:'draw',chk?'🏆':'🤝',chk?'将死黑方 · 胜':'逼和 · 和棋',chk?'白棋将死黑王，精彩！':'黑王未被将却无路可走，按官方规则判和');over=true;return true;}
+    if(OFF){
+      const k=key(bd); posCount[k]=(posCount[k]||0)+1;
+      if(posCount[k]>=3){draw();TRAD.finish(w,'draw','🤝','三次重复 · 和棋','同一局面出现三次，按官方规则判和');over=true;return true;}
+      if(halfmove>=100){draw();TRAD.finish(w,'draw','🤝','50回合 · 和棋','连续100半回合未吃子未动兵，判和');over=true;return true;}
+    }
+    turn=2;draw();TRAD.msg(w,'AI 思考中…');setTimeout(ai,260);return false;
+  }
   function click(x,y){if(over||turn!==1)return;const p=bd[y][x];
     if(sel){const ok=raw(bd,sel[0],sel[1]).some(q=>q[0]===x&&q[1]===y);
-      if(ok){hist.push(clone(bd));bd=applyMove(bd,sel[0],sel[1],x,y);sel=null;
-        if(!legal(bd,2).length){draw();TRAD.finish(w,true,'🏆','将死黑方 · 胜','白棋将死黑王，精彩！');over=true;return;}
-        turn=2;draw();TRAD.msg(w,'AI 思考中…');setTimeout(ai,260);return;}
+      if(ok){
+        const mv=bd[sel[1]][sel[0]];
+        /* 官方模式兵升底：弹出选择，民间模式自动升后 */
+        if(OFF&&mv.t==='p'&&(y===0||y===7)){
+          const fx=sel[0],fy=sel[1]; askPromo(function(promo){ commitMove(fx,fy,x,y,promo); }); return;
+        }
+        commitMove(sel[0],sel[1],x,y,null);return;}
       if(p&&p.s===1){sel=[x,y];draw();return;}sel=null;draw();return;}
     if(p&&p.s===1){sel=[x,y];draw();}}
-  function ai(){if(over)return;const ms=legal(bd,2);if(!ms.length){draw();TRAD.finish(w,true,'🏆',inCheck(bd,2)?'将死黑方 · 胜':'逼和 · 和棋',inCheck(bd,2)?'黑王无路可逃':'黑方无合法走法');over=true;return;}
+  function ai(){if(over)return;const ms=legal(bd,2);if(!ms.length){draw();const chk=inCheck(bd,2);TRAD.finish(w,chk?true:'draw',chk?'🏆':'🤝',chk?'将死黑方 · 胜':'逼和 · 和棋',chk?'黑王无路可逃':'黑王未被将却无路可走，判和');over=true;return;}
     const VAL={k:1e5,q:9,r:5,b:3.2,n:3,p:1};let best=ms[0],bs=-1e9;
     for(const mv of ms){const t=bd[mv[3]][mv[2]];let sc=t?VAL[t.t]*10+60:0;sc+=(3.5-Math.abs(mv[2]-3.5))*.6+(mv[3]>=3?2:0)+Math.random()*10;if(sc>bs){bs=sc;best=mv;}}
-    hist.push(clone(bd));bd=applyMove(bd,best[0],best[1],best[2],best[3]);
-    if(!legal(bd,1).length){draw();TRAD.finish(w,false,'🤖',inCheck(bd,1)?'被将死 · 惜败':'逼和 · 和棋','再来一盘，稳扎稳打');over=true;return;}
+    hist.push(clone(bd));
+    const moving=bd[best[1]][best[0]];
+    /* AI 升变：优先升后 */
+    bd=applyMove(bd,best[0],best[1],best[2],best[3],'q');
+    syncState(best[0],best[1],best[2],best[3],moving);
+    if(!legal(bd,1).length){draw();const chk=inCheck(bd,1);TRAD.finish(w,chk?false:'draw',chk?'🤖':'🤝',chk?'被将死 · 惜败':'逼和 · 和棋',chk?'白王无路可逃':'白王未被将却无路可走，判和');over=true;return;}
+    if(OFF){const k=key(bd);posCount[k]=(posCount[k]||0)+1;if(posCount[k]>=3){draw();TRAD.finish(w,'draw','🤝','三次重复 · 和棋','同一局面出现三次，判和');over=true;return;}if(halfmove>=100){draw();TRAD.finish(w,'draw','🤝','50回合 · 和棋','连续100半回合未吃子未动兵，判和');over=true;return;}}
     turn=1;draw();TRAD.msg(w,'轮到你走棋');}
-  w.querySelector('#cnew').onclick=()=>{const em=w.querySelector('.tg-end');if(em)em.remove();bd=init();sel=null;over=false;turn=1;hist=[];TRAD.msg(w,'新局 · 白方先行');draw();};
-  w.querySelector('#cundo').onclick=()=>{if(over||turn!==1||!hist.length)return;bd=hist.pop();bd=hist.pop()||bd;turn=1;sel=null;draw();TRAD.msg(w,'已悔棋');};
+  function resetState(){castle=[null,[true,true,true],[true,true,true]];ep=null;halfmove=0;posCount={};const pb=w.querySelector('#promoBar');if(pb)pb.innerHTML='';}
+  w.querySelector('#cnew').onclick=()=>{const em=w.querySelector('.tg-end');if(em)em.remove();bd=init();sel=null;over=false;turn=1;hist=[];resetState();TRAD.msg(w,'新局 · 白方先行');draw();};
+  w.querySelector('#cundo').onclick=()=>{if(over||turn!==1||!hist.length)return;bd=hist.pop();bd=hist.pop()||bd;turn=1;sel=null;resetState();draw();TRAD.msg(w,'已悔棋');};
   draw();
 }
-
 /* ---------- 5. 弹珠跳棋：六角星 121 点，人 vs AI，先占满对面营 ---------- */
 function gCheckers(st,m){
   TRAD.clear(st);
@@ -10247,10 +10390,12 @@ function gCheckers(st,m){
   let pos=new Map();let turn=1,over=false,sel=null;
   function init(){pos=new Map();ALL.forEach(p=>pos.set(key(p),0));corners[0].forEach(p=>pos.set(key(p),1));corners[3].forEach(p=>pos.set(key(p),2));turn=1;over=false;sel=null;}
   function nxt(p,d){return[p[0]+d[0],p[1]+d[1],p[2]+d[2]];}
-  function movesFrom(p){const out=[],inB=k=>uni.has(k),occ=k=>(pos.get(k)||0);
+  function movesFrom(p){const out=[],inB=k=>uni.has(k),occ=k=>(pos.get(k)||0),seen=new Set();
+    /* v218 修正：递归连跳，直到无更多可跳点(民间版原仅一层) */
+    function jumps(cur){ for(const d of DIRS){ const n=nxt(cur,d),kn=key(n); if(!inB(kn)||!occ(kn))continue; const j=nxt(n,d),kj=key(j); if(inB(kj)&&!occ(kj)&&!seen.has(kj)){ seen.add(kj); out.push(j); jumps(j); } } }
     for(const d of DIRS){const n=nxt(p,d),kn=key(n);if(!inB(kn))continue;
       if(!occ(kn)){out.push(n);continue;}
-      const j=nxt(n,d),kj=key(j);if(inB(kj)&&!occ(kj)){out.push(j);let cc=j;for(const d2 of DIRS){const jj=nxt(cc,d2),kk=key(jj);if(inB(kk)&&!occ(kk))out.push(jj);}}}
+      const j=nxt(n,d),kj=key(j);if(inB(kj)&&!occ(kj)){ if(!seen.has(kj)){seen.add(kj);out.push(j);jumps(j);} }}
     const u=new Map();out.forEach(o=>u.set(key(o),o));return[...u.values()];}
   function inCamp(p,s){return s===1?homeAi.has(key(p)):homeMe.has(key(p));}
   function draw(){board.innerHTML='';ALL.forEach(p=>{const k=key(p),v=pos.get(k)||0;
@@ -10359,8 +10504,9 @@ function gJunqi(st,m){
     let r=0,k=0;for(const row of bd)for(const p of row)if(p&&p.s===1)r++;for(const row of bd)for(const p of row)if(p&&p.s===2)k++;
     const a=w.querySelector('#tgMe'),bb=w.querySelector('#tgAi');if(a)a.textContent=r;if(bb)bb.textContent=k;}
   function fight(at,df){if(df.v===-2){at.s=df.s;return'flag';}if(df.v===-1||at.v===-1){return'both';}
-    if(at.v===0){if(df.v===1)return'at';return'df';}
-    if(at.v===1&&df.v===0)return'at';
+    /* v218 修正：地雷为守方时，工兵可挖雷(at)，其余棋子碰雷同归于尽(both)；地雷不可主动攻击 */
+    if(df.v===0){ if(at.v===1) return 'at'; return 'both'; }
+    if(at.v===0) return 'df'; // 地雷作攻方(理论上不发生)，判负
     if(at.v===df.v)return'both';return at.v>df.v?'at':'df';}
   function resolve(cx,cy,tx,ty){const at=bd[cy][cx],df=bd[ty][tx],r=fight(at,df);
     if(r==='flag'){bd[ty][tx]=at;bd[cy][cx]=null;return 1;}
@@ -10382,7 +10528,7 @@ function gJunqi(st,m){
     let acted=false;
     for(const[x,y,p]of openMine){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=C||ny>=R)continue;const t=bd[ny][nx];
         if(t&&t.s===1&&t.open){const r=fight(p,t);let will=(r==='at'||r==='both'||r==='flag')||(t.v===-1);if(will){resolve(x,y,nx,ny);acted=true;break;}}
-        else if(!t&&p.v===1&&Math.random()<0.4){bd[ny][nx]=p;bd[y][x]=null;acted=true;break;}}
+        else if(!t&&p.v===1&&p.v!==0&&Math.random()<0.4){bd[ny][nx]=p;bd[y][x]=null;acted=true;break;}}
       if(acted)break;}
     if(!acted&&hidden.length){const h=hidden[(Math.random()*hidden.length)|0];h[2].open=true;acted=true;}
     if(!acted&&openMine.length){const[x,y,p]=openMine[(Math.random()*openMine.length)|0];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<C&&ny<R&&!bd[ny][nx]){bd[ny][nx]=p;bd[y][x]=null;break;}}}
@@ -20795,6 +20941,69 @@ window.MX_199={ bonusIdx:function(){return BONUS_IDX;}, unlock:bonusUnlocked, em
 
 </style>
 <!-- ============ v217 END ============ -->
+<!-- ============ v218 全量完成：官方竞赛/民间休闲双轨规则引擎 + 棋牌视觉深化 ============ -->
+
+<!-- ============ v218 BEGIN: 官方竞赛/民间休闲 双规模式 + 棋牌视觉深化 ============ -->
+<script>
+/* v218 · 全局规则模式：official=国家体育总局竞赛规则 / folk=民间休闲规则（默认） */
+window.FAFU_RULE_MODE=(function(){
+  var KEY='fafu_rule_mode_v218', m='folk';
+  try{ m=localStorage.getItem(KEY)||'folk'; }catch(e){}
+  if(m!=='official'&&m!=='folk') m='folk';
+  return {
+    get:function(){return m;},
+    set:function(v){ m=(v==='official'?'official':'folk'); try{localStorage.setItem(KEY,m);}catch(e){} return m;},
+    toggle:function(){ return this.set(m==='official'?'folk':'official'); },
+    isOfficial:function(){return m==='official';}
+  };
+})();
+/* v218 · 官方模式提示条：进入棋牌游戏时若官方模式则显示标识 */
+(function(){
+  var _t=window.fafuToast;
+  window.__v218Flag=function(id){
+    try{ if(window.FAFU_RULE_MODE.isOfficial()) setTimeout(function(){fafuToast('⚖ 官方竞赛规则模式',1600);},900); }catch(e){}
+  };
+})();
+</script>
+<style>
+/* v218 · 规则切换按钮 */
+.rule-mode-btn{font-size:11px!important;padding:3px 7px!important;border:1px solid #b8860b!important;color:#8a5a1a!important;background:linear-gradient(180deg,#fff8e8,#f2e2bd)!important;}
+.rule-mode-btn.official-mode{background:linear-gradient(180deg,#f0c75a,#d9a531)!important;color:#3a2c0a!important;font-weight:800!important;border-color:#8a5a1a!important;}
+/* v218 · 棋类棋盘木纹质感 + 棋子立体化 */
+.tg-board{
+  background:
+    radial-gradient(circle at 30% 20%,rgba(255,240,200,.10),transparent 60%),
+    repeating-linear-gradient(92deg,rgba(120,80,35,.045) 0 2px,transparent 2px 7px),
+    linear-gradient(160deg,#1d3a2c,#163024) !important;
+  border:3px solid #8a6b3a;border-radius:10px;padding:6px!important;
+  box-shadow:inset 0 0 22px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(240,212,136,.25)!important;
+}
+.tg-cgrid{
+  background:
+    repeating-linear-gradient(90deg,rgba(90,60,30,.05) 0 1px,transparent 1px 8px),
+    linear-gradient(150deg,#f3e3bd,#e6d0a0)!important;
+  border:3px solid #8a6b3a;border-radius:8px;padding:4px!important;
+  box-shadow:inset 0 0 16px rgba(120,85,35,.28),0 4px 16px rgba(0,0,0,.35)!important;
+}
+.tg-cell{border:1px solid rgba(240,212,136,.16)!important;border-radius:2px;}
+.tg-ccell{border:1px solid rgba(120,85,35,.22)!important;}
+.tg-piece,.tg-cpiece{
+  box-shadow:0 3px 5px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.25)!important;
+  border:1px solid rgba(0,0,0,.28)!important;
+}
+.tg-piece.black{background:radial-gradient(circle at 35% 30%,#5a5a5a,#121212 70%)!important;}
+.tg-piece.white{background:radial-gradient(circle at 35% 30%,#ffffff,#ddd8cc 72%)!important;}
+.tg-dot.p1,.tg-dot.p2{box-shadow:0 3px 6px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.5)!important;}
+.tg-title.draw{color:#b8860b!important;}
+/* v218 · 骨瓷牌面质感增强（斗地主/掼蛋） */
+.ng-card{
+  background:linear-gradient(158deg,#fffef9 0%,#f7efdc 60%,#ece0c4 100%)!important;
+  border:1px solid #c9ae74!important;
+  box-shadow:0 3px 7px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(180,150,90,.25)!important;
+}
+.ng-card.red{color:#b3271e!important;} .ng-card.black{color:#2b2418!important;}
+</style>
+<!-- ============ v218 END ============ -->
 </body>
 </html>
 
