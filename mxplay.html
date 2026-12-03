@@ -8816,7 +8816,7 @@ function gDoudizhu(stage,m){
     +'<tr><td>落败</td><td>不加胜利分，保留已得的出牌分</td></tr>'
     +'<tr><td>🏆 榜单</td><td>每局得分累加为「累计积分」，同步记录胜场 / 局数</td></tr>'
     +'</table><div class="rule-note">牌型：单张 / 对子 / 三同 / 三带一 / 三带二 / 顺子（≥5 张，最大到 A）/ 连对（≥3 对）/ 炸弹 / 王炸。叫地主者多 3 张底牌并先出牌；农民任一人先出完即协同获胜。</div>'
-    +(window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial()?'<div class="rule-note">⚖ <b>官方竞赛模式</b>：额外支持 <b>飞机</b>（连续三张，可带单/对翅膀）、<b>四带二</b>；剩 2 张 / 1 张均须报牌；春天 / 反春额外 +100 分。、<b>0-3 分叫分</b>（最高分者当地主、叫分即底分）、炸弹/王炸/春天 <b>倍率翻倍</b>、胜负分 = 底分 × 倍率 × 50。点顶部 ⚖ 按钮可切回民间休闲版。</div>':'')
+    +(window.FAFU_RULE_MODE&&window.FAFU_RULE_MODE.isOfficial()?'<div class="rule-note">⚖ <b>官方竞赛模式</b>：额外支持 <b>飞机</b>（连续三张，可带单/对翅膀）、<b>四带二</b>；剩 2 张 / 1 张均须报牌；春天 / 反春额外 +100 分；<b>0-3 分叫分</b>（最高分者当地主、叫分即底分）、炸弹/王炸/春天 <b>倍率翻倍</b>、胜负分 = 底分 × 倍率 × 50。点顶部 ⚖ 按钮可切回民间休闲版。</div>':'')
     +'<button class="rule-close" id="ddRuleClose">知道了</button></div>';
   function setNames(){ for(let i=0;i<3;i++){ const s=root.querySelector('#seat'+i); if(!s) continue; const isL=(i===landlord); const nm=isL?('👑 '+baseNm[i]+'（地主）'):baseNm[i]; s.querySelector('.nm').textContent=nm; s.querySelector('.ava').textContent=isL?'👑':baseAv[i]; } }
   root.innerHTML='<div class="ng-dd"><div class="toprow">'
