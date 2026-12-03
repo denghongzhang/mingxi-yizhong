@@ -9999,7 +9999,9 @@ const FAFU_TALK=(function(){
     if(b) return b;
     const st=document.getElementById('miniStage'); if(!st) return null;
     b=document.createElement('div'); b.className='ftb'; b.id='fafuTalkBubble';
-    b.innerHTML='<div class="ftb-ava">福</div><div class="ftb-main"><div class="ftb-top"><span class="ftb-name">杉宝解说</span><span class="ftb-tag"></span><span class="ftb-dia"></span></div><div class="ftb-text"></div></div><div class="ftb-wave"><i></i><i></i><i></i></div>';
+    b.innerHTML='<div class="ftb-fold" title="收起解说">×</div><div class="ftb-ava">福</div><div class="ftb-main"><div class="ftb-top"><span class="ftb-name">杉宝解说</span><span class="ftb-tag"></span><span class="ftb-dia"></span></div><div class="ftb-text"></div></div><div class="ftb-wave"><i></i><i></i><i></i></div>';
+    const fold=b.querySelector('.ftb-fold');
+    if(fold) fold.onclick=(e)=>{ e.stopPropagation(); b.classList.toggle('folded'); };
     b.onclick=()=>{ if(curText) speak(curText); };
     st.appendChild(b);
     return b;
@@ -10049,7 +10051,7 @@ const FAFU_TALK=(function(){
     const d=document.getElementById('miniDialect'); if(d) d.onclick=toggleDialect;
     mount();
   }
-  function open(){ mount(); say('open',true); }
+  function open(){ mount(); try{ clearTimeout(window.__mx220OpenT); window.__mx220OpenT=setTimeout(()=>say('open',true),1500); }catch(e){ say('open',true); } }
 
   /* ---------- 5. 包装 TRAD ---------- */
   function patch(){
@@ -10098,9 +10100,10 @@ function gGobang(st,m){
     if(live3>=2) return '三三禁手';
     return null;}
   function draw(){
+    const STARS=N===15?[[3,3],[3,7],[3,11],[7,3],[7,7],[7,11],[11,3],[11,7],[11,11]]:[];
     b.innerHTML='';
     for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-      const c=document.createElement('div'); c.className='tg-cell'+(last&&last[0]===x&&last[1]===y?' last':'');
+      const c=document.createElement('div'); c.className='tg-cell'+(last&&last[0]===x&&last[1]===y?' last':'')+(STARS.some(p=>p[0]===x&&p[1]===y)?' star':'');
       c.style.width=CS+'px'; c.style.height=CS+'px';
       if(bd[y][x]){ const p=document.createElement('div'); p.className='tg-piece '+(bd[y][x]===1?'black':'white'); c.appendChild(p); }
       c.onclick=()=>put(x,y); b.appendChild(c);
@@ -10165,7 +10168,7 @@ function gGo(st,m){
     while(stk.length){const[cx,cy]=stk.pop(),k=cy*N+cx;if(seen.has(k))continue;seen.add(k);g.push([cx,cy]);
       for(const[nx,ny]of nb(cx,cy)){const v=bd[ny][nx];if(v===0)libs.add(ny*N+nx);else if(v===who&&!seen.has(ny*N+nx))stk.push([nx,ny]);}}
     return{g,libs};}
-  function draw(){b.innerHTML='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=document.createElement('div');c.className='tg-cell'+(last&&last[0]===x&&last[1]===y?' last':'');c.style.width=CS+'px';c.style.height=CS+'px';
+  function draw(){const STARS=N===9?[[2,2],[2,6],[4,4],[6,2],[6,6]]:[];b.innerHTML='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=document.createElement('div');c.className='tg-cell'+(last&&last[0]===x&&last[1]===y?' last':'')+(STARS.some(p=>p[0]===x&&p[1]===y)?' star':'');c.style.width=CS+'px';c.style.height=CS+'px';
       if(bd[y][x]){const p=document.createElement('div');p.className='tg-piece '+(bd[y][x]===1?'black':'white');
         if(deadPhase&&deadMark.has(y*N+x)) p.classList.add('dead-stone');
         c.appendChild(p);}
@@ -21073,6 +21076,77 @@ window.FAFU_RULE_MODE=(function(){
 </style>
 <!-- ============ v218 END ============ -->
 <!-- ============ v219 全量完成：斗地主完整叫分+倍率 / 掼蛋官方级差分 / 五子棋15路 / 象棋长将限着 / 围棋死子清理 ============ -->
+
+<!-- ============ v220 BEGIN: 视觉质感/体验感/互动性精修 ============ -->
+<style id="mx220css">
+/* ---- 1. 围棋/五子棋 星位（精确落在交叉格中心） ---- */
+#miniStage .tg-board{position:relative;}
+#miniStage .tg-cell.star::after{
+  content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;
+  margin:-2.5px 0 0 -2.5px;border-radius:50%;
+  background:#5a3f18;opacity:.9;z-index:1;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(255,235,190,.25);
+}
+#miniStage .tg-cell.star .tg-piece{z-index:3;}
+/* ---- 2. 解说气泡：可收起 + 开场延迟 ---- */
+/* v220: 下移避开顶部状态行，宽度收窄 */
+#miniStage .ftb{top:44px!important;max-width:min(72%,286px)!important;}
+#miniStage .ng-dd .ftb,#miniStage .ng-gd .ftb,#miniStage .ng-mj .ftb{top:8px!important;}
+#miniStage .ftb .ftb-fold{
+  position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(180deg,#f0c75a,#c9962a);color:#3a2c0a;
+  font-size:12px;font-weight:900;line-height:20px;text-align:center;
+  border:1px solid #8a5a1a;box-shadow:0 2px 5px #0006;cursor:pointer;
+  opacity:0;transition:opacity .2s;
+}
+#miniStage .ftb:hover .ftb-fold,#miniStage .ftb.show .ftb-fold{opacity:1;}
+#miniStage .ftb.folded{
+  transform:translate3d(0,0,0) scale(.62)!important;
+  transform-origin:top right;opacity:.9!important;
+}
+#miniStage .ftb.folded .ftb-main,#miniStage .ftb.folded .ftb-wave{display:none;}
+
+/* ---- 3. 斗地主：叫分弹层上移不挡手牌 + 控制栏紧凑 ---- */
+#ovTradMini .dd-bid{top:40%!important;}
+#ovTradMini .ng-dd .ctrls{gap:5px!important;}
+#ovTradMini .ng-dd .ctrls .btn{padding:7px 9px!important;font-size:13px!important;}
+#ovTradMini .ng-dd .ctrls .btn.net,
+#ovTradMini .ng-dd .ctrls .btn.ach{flex:0 0 auto!important;min-width:32px!important;}
+
+/* ---- 4. 棋子立体感增强：国际象棋/围棋/五子棋 ---- */
+#miniStage .tg-piece{
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -3px 5px rgba(0,0,0,.35),0 3px 5px rgba(0,0,0,.45)!important;
+}
+#miniStage .tg-piece.black{
+  background:radial-gradient(circle at 34% 28%,#4a4a4a,#1a1a1a 72%,#0a0a0a 100%)!important;
+}
+#miniStage .tg-piece.white{
+  background:radial-gradient(circle at 34% 28%,#ffffff,#f2ede0 60%,#d8d0be 100%)!important;
+}
+
+/* ---- 5. 麻将牌面骨瓷质感 ---- */
+#ovTradMini .ng-mj .mj-tile{
+  background:linear-gradient(158deg,#fffef9 0%,#f8f0dd 58%,#e9dcbf 100%)!important;
+  border:1px solid #c9ae74!important;
+  box-shadow:0 3px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(180,150,90,.3)!important;
+}
+
+/* ---- 6. 落子/出牌微动效 ---- */
+@keyframes mx220Drop{0%{transform:scale(1.5) translateY(-6px);opacity:.4;}60%{transform:scale(.92) translateY(1px);opacity:1;}100%{transform:scale(1);}}
+#miniStage .tg-cell .tg-piece{animation:mx220Drop .22s cubic-bezier(.2,1.4,.5,1);}
+@keyframes mx220CardIn{0%{transform:translateY(14px) scale(.96);opacity:0;}100%{transform:none;opacity:1;}}
+#ovTradMini .play.has-cards .ng-card{animation:mx220CardIn .26s ease both;}
+/* 棋子落下涟漪 */
+@keyframes mx220Ripple{0%{box-shadow:0 0 0 0 rgba(232,196,90,.55);}100%{box-shadow:0 0 0 10px rgba(232,196,90,0);}}
+#miniStage .tg-cell.last{animation:mx220Ripple .5s ease-out;}
+
+/* ---- 7. 选中态强化 ---- */
+#miniStage .tg-cell.sel{box-shadow:inset 0 0 0 2px #e2be6c,0 0 10px rgba(226,190,108,.5)!important;}
+#ovTradMini .ng-card.sel{transform:translateY(-7px)!important;box-shadow:0 8px 16px rgba(0,0,0,.4),0 0 0 2px #d9a531!important;}
+</style>
+<!-- ============ v220 END ============ -->
+<!-- ============ v220 全量完成：星位/气泡收起下移/棋子牌面质感/落子出牌动效/按钮紧凑 ============ -->
+
 </body>
 </html>
 
