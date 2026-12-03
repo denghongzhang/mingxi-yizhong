@@ -21147,6 +21147,149 @@ window.FAFU_RULE_MODE=(function(){
 <!-- ============ v220 END ============ -->
 <!-- ============ v220 全量完成：星位/气泡收起下移/棋子牌面质感/落子出牌动效/按钮紧凑 ============ -->
 
+<!-- ============ v221 BEGIN: 艺术审美 + 互动性深化（撒花/流光结算/思考呼吸/按钮涟漪/玉质棋盘） ============ -->
+<style id="mx221css">
+/* ---- 1. 结算面板：玻璃拟态 + 金色光晕 + 入场弹性 ---- */
+#miniStage .tg-end{
+  background:radial-gradient(ellipse at 50% 38%,rgba(48,38,20,.95),rgba(12,10,7,.975))!important;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  border:1px solid rgba(224,186,106,.38)!important;
+  box-shadow:0 0 44px rgba(0,0,0,.6),inset 0 0 70px rgba(224,186,106,.09)!important;
+  animation:mx221EndIn .48s cubic-bezier(.2,1.25,.4,1) both;
+}
+@keyframes mx221EndIn{0%{opacity:0;transform:scale(.9) translateY(12px);}100%{opacity:1;transform:none;}}
+#miniStage .tg-end .tg-emo{animation:mx221Emo .7s cubic-bezier(.2,1.5,.4,1) both;}
+@keyframes mx221Emo{0%{transform:scale(.3) rotate(-18deg);opacity:0;}70%{transform:scale(1.18) rotate(6deg);}100%{transform:none;opacity:1;}}
+/* 胜利标题：流光渐变 */
+#miniStage .tg-end .tg-title.win{
+  background:linear-gradient(92deg,#ffe9a8 0%,#f0c75a 28%,#fff6d8 50%,#e0a832 72%,#ffe9a8 100%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
+  color:transparent!important;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(240,199,90,.55));
+  animation:mx221Shine 2.6s linear infinite;
+}
+@keyframes mx221Shine{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
+/* 和棋标题：温润玉色 */
+#miniStage .tg-end .tg-title.draw{
+  background:linear-gradient(92deg,#cfe8dd,#8fbfa9,#e6f4ee,#8fbfa9,#cfe8dd);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;
+  color:transparent!important;-webkit-text-fill-color:transparent;
+  animation:mx221Shine 3.2s linear infinite;
+}
+
+/* ---- 2. 胜利撒花粒子层 ---- */
+.mx221-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;}
+.mx221-confetti i{
+  position:absolute;top:-18px;left:var(--x);width:8px;height:12px;opacity:0;
+  animation:mx221Fall var(--d) cubic-bezier(.2,.55,.5,1) var(--dl) forwards;
+}
+@keyframes mx221Fall{
+  0%{transform:translate(0,0) rotate(0);opacity:0;}
+  8%{opacity:1;}
+  100%{transform:translate(var(--dx),480px) rotate(600deg);opacity:0;}
+}
+
+/* ---- 3. 按钮涟漪触感 ---- */
+#miniStage .tg-btn,#miniStage .ctrls .btn,#miniStage .mini-howto-btn{
+  position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;
+}
+#miniStage .tg-btn::after,#miniStage .ctrls .btn::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),transparent 68%);
+  opacity:0;transform:scale(.3);transition:opacity .35s,transform .45s;
+}
+#miniStage .tg-btn:active::after,#miniStage .ctrls .btn:active::after{
+  opacity:.85;transform:scale(1.5);transition:0s;
+}
+
+/* ---- 4. AI 思考呼吸光 ---- */
+#miniStage .thinking{animation:mx221Think 1.35s ease-in-out infinite!important;}
+@keyframes mx221Think{0%,100%{box-shadow:0 0 0 0 rgba(240,199,90,0);}50%{box-shadow:0 0 9px 2px rgba(240,199,90,.45);}}
+
+/* ---- 5. 棋盘玉质描边（棋类） ---- */
+#miniStage .tg-board{
+  border:1px solid rgba(224,186,106,.34)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,240,200,.2),inset 0 0 22px rgba(90,60,20,.28)!important;
+}
+/* 最近落点持续金光脉冲 */
+#miniStage .tg-cell.last::before{
+  content:'';position:absolute;inset:2px;border-radius:50%;pointer-events:none;
+  animation:mx221Pulse 1.6s ease-in-out infinite;
+}
+@keyframes mx221Pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,199,90,.5);}50%{box-shadow:0 0 8px 3px rgba(240,199,90,.28);}}
+
+/* ---- 6. 手牌微交互：出牌飞入轨迹增强 ---- */
+@keyframes mx221PlayFly{
+  0%{transform:translateY(40px) scale(.85) rotateX(35deg);opacity:0;}
+  65%{transform:translateY(-4px) scale(1.04);opacity:1;}
+  100%{transform:none;opacity:1;}
+}
+#miniStage .play.has-cards .ng-card{animation:mx221PlayFly .34s cubic-bezier(.2,1.1,.4,1) both;}
+</style>
+<script id="mx221js">
+(function(){
+  'use strict';
+  var COLORS=['#f0c75a','#e8734a','#7ec9a4','#79b8e8','#e87aa8','#fff1c9'];
+  function burst(end){
+    try{
+      if(!end || end.getAttribute('data-mx221')) return;
+      var title=end.querySelector('.tg-title');
+      var win=title && title.classList.contains('win');
+      if(!win) return; // 仅胜局撒花；标题未就位时不打标记，留待重试
+      end.setAttribute('data-mx221','1');
+      var box=document.createElement('div'); box.className='mx221-confetti';
+      var frag=document.createDocumentFragment();
+      for(var i=0;i<28;i++){
+        var p=document.createElement('i');
+        p.style.setProperty('--x',(Math.random()*100).toFixed(1)+'%');
+        p.style.setProperty('--dx',((Math.random()-.5)*90).toFixed(0)+'px');
+        p.style.setProperty('--d',(0.95+Math.random()*0.85).toFixed(2)+'s');
+        p.style.setProperty('--dl',(Math.random()*0.4).toFixed(2)+'s');
+        p.style.background=COLORS[i%COLORS.length];
+        if(i%4===0){p.style.borderRadius='50%';p.style.width='7px';p.style.height='7px';}
+        frag.appendChild(p);
+      }
+      box.appendChild(frag);
+      end.insertBefore(box,end.firstChild);
+      setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); },2800);
+    }catch(e){}
+  }
+  function scan(node){
+    if(!node || node.nodeType!==1) return;
+    var targets=[];
+    if(node.classList && node.classList.contains('tg-end')) targets.push(node);
+    try{
+      var es=node.querySelectorAll('.tg-end');
+      for(var i=0;i<es.length;i++) targets.push(es[i]);
+    }catch(e){}
+    // 延迟处理：TRAD.finish 先 append 空壳再赋 innerHTML，需等胜利标题就位
+    for(var j=0;j<targets.length;j++){
+      (function(t){ setTimeout(function(){ burst(t); },90); })(targets[j]);
+    }
+  }
+  try{
+    var MO=window.MutationObserver||window.WebKitMutationObserver;
+    if(MO){
+      var ob=new MO(function(ms){
+        for(var i=0;i<ms.length;i++){
+          var adds=ms[i].addedNodes;
+          for(var j=0;j<adds.length;j++) scan(adds[j]);
+        }
+      });
+      ob.observe(document.body,{childList:true,subtree:true});
+    }
+    // 兜底：已有结算面板也装饰
+    setTimeout(function(){
+      var es=document.querySelectorAll('.tg-end');
+      for(var i=0;i<es.length;i++) burst(es[i]);
+    },60);
+  }catch(e){}
+})();
+</script>
+<!-- ============ v221 END ============ -->
+<!-- ============ v221 全量完成：艺术审美(流光结算/玉质棋盘/玻璃拟态) + 互动性(胜利撒花/思考呼吸/按钮涟漪/出牌轨迹) ============ -->
+
+
 </body>
 </html>
 
