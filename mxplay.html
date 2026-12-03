@@ -21908,6 +21908,79 @@ window.FAFU_RULE_MODE=(function(){
 <!-- ============ v224 / v139 END ============ -->
 
 <!-- ============ v224 全量完成：陪伴桌面图1式七段结构（顶部能量带/等级可进成长中心 + 底部导航中间校史游戏键） ============ -->
+
+
+<!-- ============ v225 / v140 BEGIN: 陪伴桌面优化(删今日状态行/循环键修复) ============ -->
+<style id="v225DeskFix">
+/* ⑦ 删除图2「今日状态 静心/奋进/从容」整行 —— 视觉更简洁舒服 */
+#ovDesk .v7-status,#ovYdDesk .v7-status{display:none!important;}
+/* 删除状态行后，分隔装饰与主卡间距收紧 */
+#ovDesk .v7-divider,#ovYdDesk .v7-divider{margin-top:12px!important;}
+/* ⑥ 循环键刷新反馈：时间闪烁 */
+.v7-clock.v7-flash{animation:v7flash .7s ease;}
+@keyframes v7flash{0%{background:#fff3c4;transform:scale(1.08);box-shadow:0 0 12px rgba(240,190,60,.8);}100%{background:rgba(255,255,255,.82);transform:scale(1);}}
+</style>
+<script id="v225DeskFixJs">
+(function(){
+  function $(s,r){return (r||document).querySelector(s);}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  function hm(sec){var d=new Date(),p=function(n){return ('0'+n).slice(-2);};
+    return p(d.getHours())+':'+p(d.getMinutes())+(sec?':'+p(d.getSeconds()):'');}
+  function toast(t){try{if(typeof showToast==='function'){showToast(t);return;}}catch(e){}
+    try{if(typeof fafuToast==='function'){fafuToast(t);return;}}catch(e){}
+    try{if(typeof mxToast==='function'){mxToast(t);return;}}catch(e){}}
+  /* ⑥ 循环键：事件委托(capture)刷新「时间(+天气)」并给明显反馈，3秒后回 HH:MM。
+     用委托而非直接绑定，避免陪伴桌面重建 DOM 后监听失效。 */
+  function onClock(e){
+    var b=e.target && e.target.closest && e.target.closest('.v7-ic[data-act="clock"]');
+    if(!b)return;
+    e.stopPropagation(); e.preventDefault();
+    var panel=b.closest('.panel')||document;
+    var c=$('.v7-clock',panel);
+    if(c){ c.textContent=hm(true); c.classList.remove('v7-flash'); void c.offsetWidth; c.classList.add('v7-flash'); }
+    try{ var cap=$('#mxWxCap')||$('#faWxCap'); var tw=$('.v7-temp',panel);
+      if(cap&&tw){var m=cap.textContent.match(/(-?\d+)°/); if(m)tw.textContent=m[1]+'°';} }catch(e){}
+    toast('🔄 时间天气已刷新 · '+hm(false));
+    setTimeout(function(){ if(c) c.textContent=hm(false); },3000);
+  }
+  document.addEventListener('click',onClock,true);
+  window.V225_BIND_CLOCK=function(){};
+})();
+</script>
+<!-- ============ v225 / v140 END ============ -->
+
+
+<!-- ============ v225 BEGIN: 明中杉杉助理重置键 ============ -->
+<style id="v225MingReset">
+#mxRoam #rmLv .mx225-reset{
+  display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;
+  width:17px;height:17px;min-width:17px;margin:0 0 0 4px;padding:0!important;
+  border:1.5px solid #fff3c0!important;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a83a 62%,#b8801c)!important;
+  color:#5a3d0c!important;font-size:11px!important;line-height:1!important;font-weight:900!important;
+  box-shadow:0 1px 4px rgba(120,80,10,.55),inset 0 1px 0 rgba(255,255,255,.75)!important;cursor:pointer;
+}
+#mxRoam #rmLv .mx225-reset:active{transform:scale(.9)!important;}
+</style>
+<script id="v225MingResetJs">
+(function(){
+  function add(){
+    var lv=document.getElementById('rmLv'); if(!lv)return false;
+    if(lv.querySelector('.mx225-reset'))return true;
+    var b=document.createElement('span'); b.className='mx225-reset'; b.title='重置杉杉位置与大小'; b.textContent='↺';
+    b.addEventListener('click',function(e){ e.stopPropagation();
+      try{ if(window.MX_ROAM&&MX_ROAM.reset)MX_ROAM.reset(); }catch(e){}
+      try{ if(typeof mxToast==='function')mxToast('🌲 杉杉已回到右下角·标准大小'); }catch(e){}
+    });
+    lv.appendChild(b); return true;
+  }
+  var t=setInterval(function(){ if(add()){clearInterval(t); if(window.V225_BIND_CLOCK)V225_BIND_CLOCK();} },500);
+  setTimeout(function(){clearInterval(t);},12000);
+})();
+</script>
+<!-- ============ v225 END ============ -->
+
+<!-- v225 全量完成：删今日状态行/循环键修复/杉杉助理重置键 -->
 </body>
 </html>
 
