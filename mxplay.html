@@ -21600,6 +21600,314 @@ window.FAFU_RULE_MODE=(function(){
 
 
 
+
+
+<!-- ============ v224 / v139 BEGIN: 陪伴桌面图1式七段结构改造 ============ -->
+<style id="deskSevenStyle">
+/* ===== 图1七段式：顶部栏 / 主信息卡 / 今日状态 / 分隔 / 网格 / 每日一言 / 底部导航 ===== */
+#ovDesk .panel,#ovYdDesk .panel{
+  background:linear-gradient(180deg,#f7fbf2 0%,#eaf3e1 100%)!important;overflow:hidden!important;}
+.v7-topbar{display:flex;align-items:center;gap:8px;padding:9px 12px 7px;flex:0 0 auto;
+  background:linear-gradient(90deg,rgba(255,255,255,.8),rgba(255,255,255,.35));
+  border-bottom:1px solid rgba(120,160,90,.18);}
+.v7-clock{font-size:13px;font-weight:900;color:#3a6b3a;letter-spacing:.5px;white-space:nowrap;
+  position:relative;z-index:3;background:rgba(255,255,255,.82);padding:2px 6px;border-radius:8px;}
+.v7-title{flex:1;text-align:center;font-size:16px;font-weight:900;color:#1e4a2c;letter-spacing:2px;white-space:nowrap;}
+.v7-icons{display:flex;gap:4px;}
+.v7-ic{width:28px;height:28px;border:0;border-radius:9px;background:rgba(255,255,255,.92);
+  color:#3a6b2f;font-size:14px;cursor:pointer;box-shadow:0 1px 4px rgba(40,80,40,.15);padding:0;}
+
+.v7-hero{margin:9px 12px 0;padding:11px 13px;border-radius:18px;flex:0 0 auto;cursor:pointer;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#ffffff,#fbfdf6);border:1px solid rgba(150,190,120,.35);
+  box-shadow:0 4px 14px rgba(50,90,45,.10);}
+.v7-hero::after{content:"";position:absolute;right:-24px;top:-24px;width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,216,120,.34),transparent 70%);pointer-events:none;}
+.v7-hero:active{transform:scale(.995);}
+.v7-hero-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.v7-date{font-size:25px;font-weight:900;color:#2a5230;line-height:1.1;}
+.v7-lunar{font-size:11px;color:#7a9a6a;margin-top:3px;font-weight:700;}
+.v7-wx{text-align:right;}
+.v7-temp{font-size:21px;font-weight:900;color:#3a6b3a;}
+.v7-place{font-size:10px;color:#a5482a;font-weight:800;}
+.v7-tags{display:flex;gap:5px;margin-top:5px;justify-content:flex-end;}
+.v7-tag{font-size:9px;padding:2px 7px;border-radius:9px;background:#eef6e6;color:#5a8a4a;font-weight:800;}
+.v7-tag.cold{background:#eaf3fb;color:#4a7aa8;}
+.v7-hero-bot{display:flex;align-items:center;gap:8px;margin-top:9px;}
+.v7-ava{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  background:radial-gradient(circle,#ffffff,#e8f5dc);border:2px solid #d8e9c0;}
+.v7-ava svg{width:100%;height:100%;display:block;}
+.v7-pet{flex:1;min-width:0;}
+.v7-petname{font-size:12px;font-weight:900;color:#2a5230;}
+.v7-petlv{font-size:10px;color:#8aa878;font-weight:800;margin-left:5px;}
+.v7-bar{height:8px;border-radius:5px;background:#e4efd8;margin-top:4px;overflow:hidden;}
+.v7-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#7cc45a,#b9e06a,#f2d24a);transition:width .5s;}
+.v7-ennum{font-size:10px;color:#c08a1e;font-weight:900;margin-top:2px;}
+.v7-go{font-size:10px;color:#fff;background:linear-gradient(135deg,#5aa34a,#3a7a2c);
+  padding:5px 9px;border-radius:9px;font-weight:900;flex:0 0 auto;white-space:nowrap;}
+
+.v7-status{display:flex;align-items:stretch;gap:8px;margin:9px 12px 0;flex:0 0 auto;}
+.v7-stlabel{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:900;color:#7a9a6a;letter-spacing:2px;padding:0 1px;}
+.v7-stcards{display:flex;gap:7px;flex:1;}
+.v7-sc{flex:1;padding:6px 3px;border-radius:12px;border:1.5px solid #d8e8c4;
+  background:linear-gradient(135deg,#ffffff,#f7fbf1);text-align:center;cursor:pointer;user-select:none;}
+.v7-sc b{display:block;font-size:17px;line-height:1.1;}
+.v7-sc span{display:block;font-size:11px;font-weight:900;color:#3a6b3a;}
+.v7-sc i{display:block;font-size:8px;font-style:normal;color:#9ab888;letter-spacing:1px;}
+.v7-sc.on{background:linear-gradient(135deg,#5aa34a,#3a7a2c);border-color:#2f6d38;
+  box-shadow:0 3px 8px rgba(50,110,50,.26);}
+.v7-sc.on span,.v7-sc.on i{color:#fff;}
+
+.v7-divider{text-align:center;font-size:10px;color:#9ab888;letter-spacing:2px;margin:9px 0 3px;flex:0 0 auto;font-weight:700;}
+
+.v7-scroll{flex:1 1 auto;overflow-y:auto;padding:2px 12px 8px;-webkit-overflow-scrolling:touch;}
+.v7-gridwrap .dsk-body,.v7-gridwrap .ydk-body{overflow:visible!important;padding:0!important;flex:none!important;}
+.v7-gridwrap .dsk-grid,.v7-gridwrap .ydk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px 7px;}
+.v7-gridwrap .dsk-app,.v7-gridwrap .ydk-app{
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px 7px;
+  border:2px solid #d7e7c4;border-radius:14px;background:linear-gradient(135deg,#fffef9,#f5faed);
+  cursor:pointer;box-shadow:0 2px 7px rgba(70,110,50,.08);transition:.12s;user-select:none;}
+.v7-gridwrap .dsk-app:active,.v7-gridwrap .ydk-app:active{transform:scale(.93);}
+.v7-gridwrap .dsk-ico,.v7-gridwrap .ydk-ico{
+  width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#eaf5d8,#d8ecc0);
+  display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:inset 0 0 0 1px #cfe0ae;}
+.v7-gridwrap .dsk-nm,.v7-gridwrap .ydk-nm{font-size:11px;font-weight:700;color:#2f5a30;text-align:center;line-height:1.25;}
+.v7-gridwrap .dsk-hint,.v7-gridwrap .ydk-hint{text-align:center;font-size:10px;color:#93a486;margin:10px 0 0;}
+
+.v7-quote{margin-top:10px;padding:11px 13px;border-radius:14px;
+  background:linear-gradient(135deg,#f3effb,#eef2fc);border:1px solid rgba(150,140,200,.2);}
+.v7-qh{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:#6a5a9a;}
+.v7-qh button{border:0;background:none;color:#8878b8;font-size:10px;font-weight:800;cursor:pointer;padding:0;}
+.v7-qt{font-size:13px;color:#4a4070;line-height:1.6;margin-top:6px;font-weight:700;}
+
+.v7-nav{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:8px 10px 12px;
+  background:rgba(255,255,255,.78);border-top:1px solid rgba(120,160,90,.2);}
+.v7-nav .dsk-tabs,.v7-nav .ydk-tabs{display:flex;gap:4px;flex:1;padding:0;margin:0;}
+.v7-nav .dsk-tab,.v7-nav .ydk-tab{flex:1;padding:8px 2px;font-size:11px;border-radius:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v7-game{flex:1.25;padding:8px 2px;border:2px solid #d97a1c;border-radius:11px;text-align:center;
+  background:linear-gradient(135deg,#f6b648,#dd861d);color:#fff;font-size:11px;font-weight:900;
+  cursor:pointer;white-space:nowrap;box-shadow:0 2px 7px rgba(200,120,30,.3);}
+.v7-game:active{transform:scale(.95);}
+@media(prefers-reduced-motion:reduce){.v7-bar i{transition:none;}}
+</style>
+
+<script id="deskSevenScript">
+(function(){
+  'use strict';
+  var isMing = !!document.getElementById('ovDesk');
+  var panelSel = isMing ? '#ovDesk .panel' : '#ovYdDesk .panel';
+  var tabsSel  = isMing ? '#ovDesk .dsk-tabs' : '#ovYdDesk .ydk-tabs';
+  var bodySel  = isMing ? '#dskBody' : '#ydkBody';
+  var ovId     = isMing ? 'ovDesk' : 'ovYdDesk';
+  var PET      = isMing ? '杉杉' : '芽芽';
+  var PLACE    = isMing ? '明溪 · 中国' : '福农 · 中国';
+  var QUOTES = [
+    '把今天过好，就是对未来最好的安排。',
+    '慢一点没关系，一步一个脚印，终会到达。',
+    '明天的你会感谢今天努力的自己，加油！',
+    '心有山海，静而无边；向阳而生，野蛮生长。',
+    '每一个认真生活的日子，都值得被温柔以待。',
+    '读书百遍，其义自见；行路千里，其志自明。'
+  ];
+  var ST = [
+    {b:'🧘',n:'静心',e:'ZEN'},
+    {b:'💪',n:'奋进',e:'MASTER'},
+    {b:'🤝',n:'从容',e:'NOBLE'}
+  ];
+  function $(s,r){return (r||document).querySelector(s);}
+  function $$e(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  function h(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+
+  /* 农历（Intl 中文历，带兜底） */
+  function lunar(){
+    try{
+      var s=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric'}).format(new Date());
+      /* Intl 常返回「十月25日」阿拉伯数字，转为图1式「十月廿五」 */
+      var cn=['','一','二','三','四','五','六','七','八','九','十'];
+      function n2c(n){ n=parseInt(n,10); if(n<=10)return cn[n];
+        if(n<20)return '十'+(n%10?cn[n%10]:''); if(n<30)return '廿'+(n%10?cn[n%10]:''); return '卅'+(n%10?cn[n%10]:''); }
+      s=s.replace(/(\d+)日/,function(m,d){return n2c(d);});
+      return s.replace(/月(\d)/,function(m,d){return '月'+cn[+d];});
+    }catch(e){ return '农历'; }
+  }
+  function week(){ return ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][new Date().getDay()]; }
+  function clock(){
+    var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  }
+  function weather(){
+    var t=null,desc='晴';
+    try{ if(typeof WX!=='undefined'&&WX&&WX.cur){ t=WX.cur.temp; var c=WX.cur.code||0;
+      desc = c>=95?'雷阵雨':c>=71?'小雪':c>=61?'小雨':c>=51?'小雨':c>=45?'多云':t>=30?'晴热':'晴'; } }catch(e){}
+    if(t==null){ try{ var cap=$('#mxWxCap')||$('#faWxCap'); if(cap){ var m=cap.textContent.match(/(-?\d+)°/); if(m)t=+m[1]; } }catch(e){} }
+    if(t==null)t=22;
+    return {t:t,desc:desc};
+  }
+  function petInfo(){
+    var idx=0,lvName=PET+'幼苗',en=0,svg='',prog=0;
+    try{
+      if(isMing){
+        var st=window.MX_PET&&MX_PET.state?MX_PET.state():null;
+        if(st){idx=st.idx;lvName=(st.lv&&st.lv.name)||lvName;prog=st.prog||0;}
+        en=parseInt(localStorage.getItem('mx_pet_score')||'60000',10)||60000;
+        svg=(window.MX_PET&&MX_PET.svg)?MX_PET.svg(idx):'🌲';
+      }else{
+        var st2=(typeof yayaState==='function')?yayaState():null;
+        if(st2){idx=st2.idx;lvName=(st2.lv&&st2.lv.name)||lvName;prog=st2.prog||0;}
+        en=(typeof yayaScore!=='undefined'&&yayaScore)?yayaScore:(parseInt(localStorage.getItem('fafu_yaya_score')||'60000',10)||60000);
+        svg=(typeof yayaSVG==='function')?yayaSVG(idx):'🌿';
+      }
+    }catch(e){}
+    if(!svg)svg=isMing?'🌲':'🌿';
+    return {idx:idx,lvName:lvName,en:en,svg:svg,prog:prog};
+  }
+  function fmt(n){ n=Math.round(n); return n>=10000?(n/10000).toFixed(1)+'万':(n+''); }
+  function goGrowth(){
+    try{ if(isMing){ if(window.MX_PET&&MX_PET.open)MX_PET.open(); }
+      else { if(typeof yayaOpen==='function')yayaOpen(); } }catch(e){}
+  }
+  function goHome(){
+    try{ if(typeof closeAllOv==='function')closeAllOv();
+      else document.querySelectorAll('.overlay.show').forEach(function(o){o.classList.remove('show');}); }catch(e){}
+  }
+  function closeDesk(){
+    try{ if(typeof closeOv==='function')closeOv(ovId);
+      else {var o=document.getElementById(ovId);if(o)o.classList.remove('show');} }catch(e){}
+  }
+  function toast(t){
+    try{ if(typeof showToast==='function'){showToast(t);return;} }catch(e){}
+    try{ if(typeof fafuToast==='function'){fafuToast(t);return;} }catch(e){}
+    try{ if(typeof mxToast==='function'){mxToast(t);return;} }catch(e){}
+  }
+
+  var built=false;
+  function build(){
+    var panel=$(panelSel), tabs=$(tabsSel), body=$(bodySel);
+    if(!panel||!tabs||!body)return false;
+    if(panel.getAttribute('data-v7')==='1'){ refresh(panel); return true; }
+
+    /* 顶部栏 */
+    var topbar=h('div','v7-topbar');
+    topbar.innerHTML='<span class="v7-clock">'+clock()+'</span>'
+      +'<span class="v7-title">'+(isMing?'🌲':'🌿')+' '+PET+'陪伴桌面</span>'
+      +'<span class="v7-icons">'
+        +'<button class="v7-ic" data-act="home" title="返回游戏主页">🏠</button>'
+        +'<button class="v7-ic" data-act="clock" title="刷新时间">🔄</button>'
+        +'<button class="v7-ic" data-act="close" title="关闭">✕</button>'
+      +'</span>';
+    /* 主信息大卡 */
+    var hero=h('div','v7-hero');
+    /* 今日状态 */
+    var status=h('div','v7-status');
+    status.innerHTML='<div class="v7-stlabel">今日状态</div><div class="v7-stcards">'
+      +ST.map(function(s,i){return '<div class="v7-sc'+(i===0?' on':'')+'" data-i="'+i+'"><b>'+s.b+'</b><span>'+s.n+'</span><i>'+s.e+'</i></div>';}).join('')
+      +'</div>';
+    /* 分隔 */
+    var divider=h('div','v7-divider','大道至简 · 化繁为简 · 一件 · 静静');
+    /* 滚动区（网格 + 每日一言） */
+    var scroll=h('div','v7-scroll');
+    var gridwrap=h('div','v7-gridwrap');
+    var quote=h('div','v7-quote');
+    quote.innerHTML='<div class="v7-qh"><span>☀ 每日一言</span><button data-act="daily">查看全部 ›</button></div>'
+      +'<div class="v7-qt">'+(function(){var d=new Date(),k=0;var ds=d.getFullYear()+''+(d.getMonth()+1)+d.getDate();for(var i=0;i<ds.length;i++)k+=ds.charCodeAt(i);return QUOTES[k%QUOTES.length];})()+'</div>';
+    /* 底部导航 */
+    var nav=h('div','v7-nav');
+    var game=h('div','v7-game','🎮 校史游戏');
+    game.id='v7Game';
+
+    /* 组装（移动原节点，保留事件） */
+    gridwrap.appendChild(body);
+    scroll.appendChild(gridwrap);
+    scroll.appendChild(quote);
+    /* tabs 容器整个移入 nav，动态注入的标签仍可寻到 .dsk-tabs/.ydk-tabs */
+    nav.appendChild(tabs);
+    tabs.appendChild(game); /* 先把校史游戏键放入 tabs，placeGame 再居中 */
+    /* 保留原 top 节点但隐藏（避免原 close 绑定报错） */
+    var oldTop=panel.querySelector(isMing?'.dsk-top':'.ydk-top');
+    if(oldTop)oldTop.style.setProperty('display','none','important');
+    panel.innerHTML='';
+    panel.appendChild(topbar);panel.appendChild(hero);panel.appendChild(status);
+    panel.appendChild(divider);panel.appendChild(scroll);panel.appendChild(nav);
+    panel.setAttribute('data-v7','1');
+
+    /* 校史游戏插入 tabs 中间 */
+    placeGame();
+    /* 图标动作 */
+    topbar.querySelectorAll('.v7-ic').forEach(function(b){
+      b.onclick=function(e){e.stopPropagation();var a=b.getAttribute('data-act');
+        if(a==='home')goHome();
+        else if(a==='close')closeDesk();
+        else if(a==='clock'){var c=$('.v7-clock',panel);if(c)c.textContent=clock();}
+      };
+    });
+    /* 每日一言 */
+    var qb=$('[data-act="daily"]',quote);
+    if(qb)qb.onclick=function(e){e.stopPropagation();var list=isMing?['#ovDesk .dsk-tab[data-v="life"]']:['#ovYdDesk .ydk-tab[data-v="life"]'];
+      var life=$(list[0]);if(life)life.click();toast('📖 '+PET+'每日一言已为你打开～');};
+    /* 今日状态点击 */
+    $$e('.v7-sc',status).forEach(function(c){
+      c.onclick=function(e){e.stopPropagation();$$e('.v7-sc',status).forEach(function(x){x.classList.remove('on');});
+        c.classList.add('on');toast('今日状态：'+ST[+c.getAttribute('data-i')].n+' · 愿你今天顺遂～');};
+    });
+    /* hero 进成长中心 */
+    hero.onclick=function(e){e.stopPropagation();goGrowth();};
+    game.onclick=function(e){e.stopPropagation();goHome();};
+    refresh(panel);
+    built=true;
+    return true;
+  }
+  function placeGame(){
+    var panel=$(panelSel), nav=$('.v7-nav',panel), game=$('#v7Game');
+    var tabs=nav&&nav.querySelector(isMing?'.dsk-tabs':'.ydk-tabs');
+    if(!nav||!game||!tabs)return;
+    var kids=$$e(':scope > *',tabs).filter(function(x){return x!==game;});
+    var pos=Math.floor(kids.length/2);
+    if(kids[pos])tabs.insertBefore(game,kids[pos]); else tabs.appendChild(game);
+  }
+  function refresh(panel){
+    var hero=$('.v7-hero',panel); if(!hero)return;
+    var p=petInfo(), w=weather(), d=new Date();
+    hero.innerHTML='<div class="v7-hero-top">'
+        +'<div><div class="v7-date">'+(d.getMonth()+1)+'月'+d.getDate()+'日</div>'
+        +'<div class="v7-lunar">'+lunar()+' · '+week()+'</div></div>'
+        +'<div class="v7-wx"><div class="v7-temp">'+w.t+'°</div>'
+        +'<div class="v7-place">📍 '+PLACE+'</div>'
+        +'<div class="v7-tags"><span class="v7-tag">🌤 '+w.desc+'</span>'
+        +'<span class="v7-tag cold">'+(w.t<=10?'❄ 小雪':'🌿 清润')+'</span></div></div></div>'
+      +'<div class="v7-hero-bot">'
+        +'<div class="v7-ava">'+p.svg+'</div>'
+        +'<div class="v7-pet"><div><span class="v7-petname">'+PET+'</span><span class="v7-petlv">Lv.'+(p.idx+1)+' '+p.lvName+'</span></div>'
+        +'<div class="v7-bar"><i style="width:'+Math.round(p.prog*100)+'%"></i></div>'
+        +'<div class="v7-ennum">'+(isMing?'杉杉':'芽芽')+'能量 '+fmt(p.en)+' 分</div></div>'
+        +'<div class="v7-go">进入成长中心 ›</div></div>';
+    hero.onclick=function(e){e.stopPropagation();goGrowth();};
+    var c=$('.v7-clock',panel); if(c)c.textContent=clock();
+    placeGame();
+  }
+
+  /* hook open：打开后延迟构建（等动态标签注入） */
+  function hook(api){
+    if(!api||api.__v7hooked)return; api.__v7hooked=true;
+    var old=api.open;
+    api.open=function(){ var r=old.apply(this,arguments);
+      setTimeout(function(){ build(); refresh($(panelSel)); },60);
+      setTimeout(function(){ build(); refresh($(panelSel)); },500);
+      return r; };
+  }
+  var timer=setInterval(function(){
+    var panel=$(panelSel); if(!panel)return;
+    if(!built){ build(); }
+    if(isMing&&window.MX_DESK)hook(window.MX_DESK);
+    if(!isMing&&window.YAYA_DESK)hook(window.YAYA_DESK);
+    if(built){ refresh(panel); }
+  },1200);
+  setTimeout(function(){clearInterval(timer);},15000);
+  /* 状态栏时钟每分钟自新 */
+  setInterval(function(){var panel=$(panelSel);if(panel){var c=$('.v7-clock',panel);if(c)c.textContent=clock();}},30000);
+})();
+</script>
+<!-- ============ v224 / v139 END ============ -->
+
+<!-- ============ v224 全量完成：陪伴桌面图1式七段结构（顶部能量带/等级可进成长中心 + 底部导航中间校史游戏键） ============ -->
 </body>
 </html>
 
