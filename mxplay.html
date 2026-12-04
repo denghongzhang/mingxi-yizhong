@@ -22391,6 +22391,151 @@ window.V226_POEM={open:openPoem,poems:POEMS,state:state};
 <!-- ============ v226 / v141 END ============ -->
 
 <!-- ============ v226 全量完成：每日一言卡上移+真实接口(hitokoto)+内置兜底30条；生活新增诗词三百首(60首/释义/萌宝朗读/在线+内置语音/8类氛围背景) ============ -->
+<!-- ============ v227 / v142 BEGIN: 陪伴桌面全屏切换+一页屏+删分隔行+排版美化 ============ -->
+<style id="v227DeskOneScreen">
+/* ===== v227 / v142 陪伴桌面：全屏切换 · 一页屏 · 删分隔 · 扩大中间空间 ===== */
+/* ③ 删除「大道至简 · 化繁为简 · 一件 · 静静」整行 */
+#ovDesk .v7-divider,#ovYdDesk .v7-divider{display:none!important;}
+
+/* 面板严格撑满可视区（兼容浏览器地址栏收缩） */
+#ovDesk .panel,#ovYdDesk .panel{
+  height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;}
+body.deskFs #ovDesk,body.deskFs #ovYdDesk{z-index:99998!important;}
+
+/* ② 一页屏：各段压缩，滚动区不再滚动 */
+#ovDesk .v7-topbar,#ovYdDesk .v7-topbar{
+  padding:clamp(3px,0.7vh,7px) 10px!important;flex:0 0 auto;}
+#ovDesk .v7-title,#ovYdDesk .v7-title{font-size:clamp(13px,1.9vh,15px)!important;letter-spacing:1px;}
+#ovDesk .v7-ic,#ovYdDesk .v7-ic{
+  width:clamp(24px,3.6vh,28px)!important;height:clamp(24px,3.6vh,28px)!important;
+  font-size:clamp(12px,1.8vh,14px)!important;border-radius:7px!important;}
+.v7-ic.v7-fsbtn{background:linear-gradient(135deg,#eef7e2,#dceec7)!important;border:1px solid #bcd69a!important;}
+
+#ovDesk .v7-hero,#ovYdDesk .v7-hero{
+  margin:clamp(4px,0.9vh,8px) 10px 0!important;
+  padding:clamp(6px,1.05vh,10px) 11px!important;border-radius:14px!important;}
+#ovDesk .v7-date,#ovYdDesk .v7-date{font-size:clamp(19px,2.9vh,24px)!important;line-height:1.05!important;}
+#ovDesk .v7-lunar,#ovYdDesk .v7-lunar{font-size:clamp(9px,1.3vh,11px)!important;margin-top:2px!important;}
+#ovDesk .v7-temp,#ovYdDesk .v7-temp{font-size:clamp(16px,2.4vh,20px)!important;}
+#ovDesk .v7-place,#ovYdDesk .v7-place{font-size:9px!important;}
+#ovDesk .v7-tags,#ovYdDesk .v7-tags{margin-top:3px!important;}
+#ovDesk .v7-hero-bot,#ovYdDesk .v7-hero-bot{margin-top:clamp(5px,0.9vh,8px)!important;}
+#ovDesk .v7-ava,#ovYdDesk .v7-ava{
+  width:clamp(30px,4.6vh,40px)!important;height:clamp(30px,4.6vh,40px)!important;}
+#ovDesk .v7-bar,#ovYdDesk .v7-bar{height:6px!important;margin-top:3px!important;}
+
+/* 每日一言：保持在网格上方，更紧凑 */
+#ovDesk .v7-quote,#ovYdDesk .v7-quote{
+  order:-1;flex:0 0 auto;
+  margin:clamp(5px,0.9vh,8px) 0 clamp(5px,0.9vh,7px)!important;
+  padding:clamp(6px,1vh,9px) 11px!important;border-radius:12px!important;}
+#ovDesk .v7-quote .v7-qt,#ovYdDesk .v7-quote .v7-qt{
+  font-size:clamp(11px,1.55vh,12.5px)!important;line-height:1.45!important;margin-top:4px!important;}
+#ovDesk .v7-qfrom,#ovYdDesk .v7-qfrom{font-size:9px!important;margin-top:1px!important;}
+
+/* 滚动区不滚动，网格占满剩余高度 */
+#ovDesk .v7-scroll,#ovYdDesk .v7-scroll{
+  overflow:hidden!important;display:flex;flex-direction:column;
+  flex:1 1 auto;min-height:0;padding:0 10px 2px!important;}
+#ovDesk .v7-gridwrap,#ovYdDesk .v7-gridwrap{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+/* dsk-body 原为 flex:none，导致网格无法撑高；此处改为充满并垂直居中 */
+#ovDesk .v7-gridwrap .dsk-body,#ovYdDesk .v7-gridwrap .ydk-body{
+  flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;justify-content:center!important;}
+#ovDesk .v7-gridwrap .dsk-grid,#ovYdDesk .v7-gridwrap .ydk-grid{
+  flex:0 0 auto!important;align-content:center;
+  grid-auto-rows:clamp(86px,14.6vh,126px);
+  gap:clamp(5px,1vh,10px) clamp(5px,1.6vw,9px)!important;}
+#ovDesk .v7-gridwrap .dsk-app,#ovYdDesk .v7-gridwrap .ydk-app{
+  justify-content:center;gap:clamp(3px,0.6vh,6px)!important;
+  padding:clamp(4px,0.8vh,8px) 2px!important;
+  border-width:1.5px!important;border-radius:12px!important;}
+#ovDesk .v7-gridwrap .dsk-ico,#ovYdDesk .v7-gridwrap .ydk-ico{
+  width:clamp(38px,6.6vh,56px)!important;height:clamp(38px,6.6vh,56px)!important;
+  font-size:clamp(19px,3.3vh,28px)!important;border-radius:12px!important;}
+#ovDesk .v7-gridwrap .dsk-nm,#ovYdDesk .v7-gridwrap .ydk-nm{
+  font-size:clamp(10px,1.55vh,12px)!important;line-height:1.15!important;}
+/* 隐藏「展开更多 / 提示语」，保持一屏简洁 */
+#ovDesk .v7-gridwrap .dsk-more,#ovYdDesk .v7-gridwrap .ydk-more,
+#ovDesk .v7-gridwrap .dsk-hint,#ovYdDesk .v7-gridwrap .ydk-hint{display:none!important;}
+
+/* 底部导航压缩 */
+#ovDesk .v7-nav,#ovYdDesk .v7-nav{
+  padding:clamp(4px,0.8vh,8px) 8px clamp(5px,1vh,11px)!important;gap:3px!important;}
+#ovDesk .v7-nav .dsk-tab,#ovYdDesk .v7-nav .ydk-tab,
+#ovDesk .v7-game,#ovYdDesk .v7-game{
+  padding:clamp(5px,0.95vh,8px) 2px!important;font-size:clamp(10px,1.45vh,11px)!important;}
+@media(prefers-reduced-motion:reduce){.v7-ic.v7-fsbtn{transition:none;}}
+</style>
+
+<script id="v227DeskOneScreenJs">
+(function(){
+'use strict';
+var isMing=!!document.getElementById('ovDesk');
+var ovId=isMing?'ovDesk':'ovYdDesk';
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function toast(t){var f=window.showToast||window.fafuToast||window.mxToast;
+  try{if(typeof f==='function'){f(t);return;}}catch(e){}}
+function syncIcon(){
+  var on=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  $$('.v7-fsbtn').forEach(function(b){b.textContent=on?'⤢':'⛶';b.title=on?'退出全屏':'全屏显示';});
+}
+/* 兼容兜底：浏览器/微信不支持 Fullscreen API 时，用 CSS 类隐藏一切留白、桌面铺满 */
+function cssFs(btn){
+  var on=!document.body.classList.contains('deskFs');
+  document.body.classList.toggle('deskFs',on);
+  if(btn){btn.textContent=on?'⤢':'⛶';btn.title=on?'退出全屏':'全屏显示';}
+  toast(on?'⛶ 兼容全屏已开启 · 桌面铺满':'已退出全屏');
+}
+/* 注入全屏按钮（v224 build() 会重建 DOM，故定时/事件委托补齐） */
+function inject(){
+  var panel=$('#'+ovId+' .panel');if(!panel)return;
+  var icons=$('.v7-icons',panel);if(!icons||icons.querySelector('.v7-fsbtn'))return;
+  var b=document.createElement('button');
+  b.className='v7-ic v7-fsbtn';b.type='button';b.setAttribute('data-act','fullscreen');
+  b.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'⤢':'⛶';
+  b.title='全屏显示';
+  var x=icons.querySelector('[data-act="close"]');
+  if(x)icons.insertBefore(b,x);else icons.appendChild(b);
+}
+/* 捕获阶段委托：点击全屏键切换，且不触发桌面其它逻辑 */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.v7-fsbtn');
+  if(!b)return;
+  e.stopPropagation();e.preventDefault();
+  try{
+    var d=document;
+    if(d.fullscreenElement||d.webkitFullscreenElement){
+      var ex=d.exitFullscreen||d.webkitExitFullscreen;
+      if(ex)ex.call(d);else cssFs(b);
+    }else{
+      var el=d.getElementById(ovId)||d.documentElement;
+      var rq=el.requestFullscreen||el.webkitRequestFullscreen;
+      function fallback(){ /* 原生全屏不可用(如微信内核/无手势)：走 CSS 铺满兜底 */
+        try{if(!document.body.classList.contains('deskFs'))cssFs(b);}catch(e){}
+      }
+      if(rq){
+        try{var p=rq.call(el);
+          if(p&&p.then)p.then(function(){syncIcon();},fallback);
+          else fallback();
+        }catch(e){fallback();}
+        /* 若 1.2s 后仍未真正进入全屏，也确保兜底生效 */
+        setTimeout(function(){
+          if(!(document.fullscreenElement||document.webkitFullscreenElement))fallback();
+        },1200);
+      }else fallback();
+    }
+  }catch(err){cssFs(b);}
+},true);
+document.addEventListener('fullscreenchange',syncIcon);
+document.addEventListener('webkitfullscreenchange',syncIcon);
+var t=setInterval(inject,300);
+setTimeout(function(){clearInterval(t);},20000);
+inject();
+})();
+</script>
+<!-- ============ v227 / v142 END ============ -->
 </body>
 </html>
 
