@@ -22536,153 +22536,245 @@ inject();
 })();
 </script>
 <!-- ============ v227 / v142 END ============ -->
-<!-- ============ v228 / v143 BEGIN: 陪伴桌面长辈版(一键大字模式) ============ -->
-<style id="v228ElderMode">
-/* ===== v228 / v143 长辈版（body.v7-elder 时生效，默认不影响标准版） ===== */
-/* 长辈版开关按钮 */
-.v7-ic.v228-elder-btn{background:linear-gradient(135deg,#fff0d0,#f6d98a)!important;
-  border:1px solid #e3b74e!important;color:#8a5a10!important;font-weight:900!important;}
-/* 按钮图标+文字：默认隐藏文字，长辈版显示 */
-.v7-ic .v228-lbl{display:none;}
-body.v7-elder #ovDesk .v7-ic,body.v7-elder #ovYdDesk .v7-ic{
+<!-- ============ v229 / v144 BEGIN: 标准版=截图视觉 + 超大字长辈版 ============ -->
+<style id="v229MaxFont">
+/* ===== v229 / v144 ===== 标准版=截图视觉；body.v7-max=超大字长辈版 ===== */
+
+/* ---------- 标准版（默认，即截图视觉） ---------- */
+/* 顶栏：隐藏冗余时钟，标题放大，5个按钮带中文标签 */
+#ovDesk .v7-clock,#ovYdDesk .v7-clock{display:none!important;}
+#ovDesk .v7-title,#ovYdDesk .v7-title{font-size:clamp(14px,1.95vh,17px)!important;letter-spacing:0;}
+#ovDesk .v7-ic,#ovYdDesk .v7-ic{
   width:auto!important;height:auto!important;min-width:clamp(30px,4.6vh,40px)!important;
   padding:2px 5px!important;flex-direction:column;gap:1px;line-height:1.1;}
-body.v7-elder #ovDesk .v7-ic .v228-lbl,body.v7-elder #ovYdDesk .v7-ic .v228-lbl{
-  display:block!important;font-size:clamp(8px,1.15vh,10px)!important;font-weight:800!important;
+#ovDesk .v7-ic .v229-lbl,#ovYdDesk .v7-ic .v229-lbl{
+  display:block!important;font-size:clamp(9px,1.3vh,11px)!important;font-weight:800!important;
   white-space:nowrap;color:inherit;}
-body.v7-elder #ovDesk .v7-icons,body.v7-elder #ovYdDesk .v7-icons{gap:4px!important;}
+#ovDesk .v7-icons,#ovYdDesk .v7-icons{gap:4px!important;}
+.v7-ic.v229-max-btn{background:linear-gradient(135deg,#fff0d0,#f6d98a)!important;
+  border:1px solid #e3b74e!important;color:#8a5a10!important;font-weight:900!important;}
 
-/* 顶栏：长辈版隐藏冗余时钟（主卡已有大日期），腾出空间放全 5 个文字按钮 */
-body.v7-elder #ovDesk .v7-clock,body.v7-elder #ovYdDesk .v7-clock{display:none!important;}
-body.v7-elder #ovDesk .v7-title,body.v7-elder #ovYdDesk .v7-title{font-size:clamp(14px,1.95vh,17px)!important;letter-spacing:0;}
+/* 主信息卡（截图标准版字号） */
+#ovDesk .v7-date,#ovYdDesk .v7-date{font-size:clamp(23px,3.4vh,30px)!important;}
+#ovDesk .v7-lunar,#ovYdDesk .v7-lunar{font-size:clamp(11px,1.6vh,14px)!important;}
+#ovDesk .v7-temp,#ovYdDesk .v7-temp{font-size:clamp(20px,3vh,26px)!important;}
+#ovDesk .v7-place,#ovYdDesk .v7-place{font-size:clamp(10px,1.5vh,12px)!important;}
+#ovDesk .v7-tag,#ovYdDesk .v7-tag{font-size:clamp(10px,1.5vh,12px)!important;padding:3px 9px!important;}
+#ovDesk .v7-ava,#ovYdDesk .v7-ava{width:clamp(38px,5.6vh,48px)!important;height:clamp(38px,5.6vh,48px)!important;}
+#ovDesk .v7-petname,#ovYdDesk .v7-petname{font-size:clamp(13px,1.9vh,16px)!important;}
+#ovDesk .v7-petlv,#ovYdDesk .v7-petlv{font-size:clamp(11px,1.6vh,13px)!important;}
+#ovDesk .v7-ennum,#ovYdDesk .v7-ennum{font-size:clamp(11px,1.6vh,14px)!important;color:#a8700f!important;}
+#ovDesk .v7-go,#ovYdDesk .v7-go{font-size:clamp(11px,1.6vh,14px)!important;padding:6px 11px!important;}
+#ovDesk .v7-bar,#ovYdDesk .v7-bar{height:7px!important;}
 
-/* 主信息卡字号放大 */
-body.v7-elder #ovDesk .v7-date,body.v7-elder #ovYdDesk .v7-date{font-size:clamp(23px,3.4vh,30px)!important;}
-body.v7-elder #ovDesk .v7-lunar,body.v7-elder #ovYdDesk .v7-lunar{font-size:clamp(11px,1.6vh,14px)!important;}
-body.v7-elder #ovDesk .v7-temp,body.v7-elder #ovYdDesk .v7-temp{font-size:clamp(20px,3vh,26px)!important;}
-body.v7-elder #ovDesk .v7-place,body.v7-elder #ovYdDesk .v7-place{font-size:clamp(10px,1.5vh,12px)!important;}
-body.v7-elder #ovDesk .v7-tag,body.v7-elder #ovYdDesk .v7-tag{font-size:clamp(10px,1.5vh,12px)!important;padding:3px 9px!important;}
-body.v7-elder #ovDesk .v7-ava,body.v7-elder #ovYdDesk .v7-ava{width:clamp(38px,5.6vh,48px)!important;height:clamp(38px,5.6vh,48px)!important;}
-body.v7-elder #ovDesk .v7-petname,body.v7-elder #ovYdDesk .v7-petname{font-size:clamp(13px,1.9vh,16px)!important;}
-body.v7-elder #ovDesk .v7-petlv,body.v7-elder #ovYdDesk .v7-petlv{font-size:clamp(11px,1.6vh,13px)!important;}
-body.v7-elder #ovDesk .v7-ennum,body.v7-elder #ovYdDesk .v7-ennum{font-size:clamp(11px,1.6vh,14px)!important;color:#a8700f!important;}
-body.v7-elder #ovDesk .v7-go,body.v7-elder #ovYdDesk .v7-go{font-size:clamp(11px,1.6vh,14px)!important;padding:6px 11px!important;}
-body.v7-elder #ovDesk .v7-bar,body.v7-elder #ovYdDesk .v7-bar{height:7px!important;}
-
-/* 每日一言放大 */
-body.v7-elder #ovDesk .v7-quote .v7-qt,body.v7-elder #ovYdDesk .v7-quote .v7-qt{
+/* 每日一言（截图标准版字号） */
+#ovDesk .v7-quote .v7-qt,#ovYdDesk .v7-quote .v7-qt{
   font-size:clamp(14px,2vh,17px)!important;line-height:1.55!important;}
-body.v7-elder #ovDesk .v7-qh,body.v7-elder #ovYdDesk .v7-qh{font-size:clamp(12px,1.7vh,14px)!important;}
-body.v7-elder #ovDesk .v7-qfrom,body.v7-elder #ovYdDesk .v7-qfrom{font-size:clamp(10px,1.4vh,12px)!important;}
+#ovDesk .v7-qh,#ovYdDesk .v7-qh{font-size:clamp(12px,1.7vh,14px)!important;}
+#ovDesk .v7-qfrom,#ovYdDesk .v7-qfrom{font-size:clamp(10px,1.4vh,12px)!important;}
 
-/* 网格：长辈版精简为8个大图标，卡片更高、字号更大 */
-body.v7-elder #ovDesk .v7-gridwrap .dsk-grid,body.v7-elder #ovYdDesk .v7-gridwrap .ydk-grid{
+/* 网格：8个大图标（截图标准版字号） */
+#ovDesk .v7-gridwrap .dsk-grid,#ovYdDesk .v7-gridwrap .ydk-grid{
   grid-auto-rows:clamp(104px,18.5vh,160px)!important;gap:clamp(8px,1.5vh,14px) clamp(5px,1.6vw,9px)!important;}
-body.v7-elder #ovDesk .v7-gridwrap .dsk-ico,body.v7-elder #ovYdDesk .v7-gridwrap .ydk-ico{
+#ovDesk .v7-gridwrap .dsk-ico,#ovYdDesk .v7-gridwrap .ydk-ico{
   width:clamp(44px,7.4vh,62px)!important;height:clamp(44px,7.4vh,62px)!important;
   font-size:clamp(24px,3.9vh,32px)!important;}
-body.v7-elder #ovDesk .v7-gridwrap .dsk-nm,body.v7-elder #ovYdDesk .v7-gridwrap .ydk-nm{
+#ovDesk .v7-gridwrap .dsk-nm,#ovYdDesk .v7-gridwrap .ydk-nm{
   font-size:clamp(12px,1.75vh,15px)!important;}
-/* 长辈版隐藏非高频工具（由 JS 打标记） */
-.v7-elder #ovDesk .dsk-app.v228-lite-hide,.v7-elder #ovYdDesk .ydk-app.v228-lite-hide{display:none!important;}
+/* 隐藏2个非高频工具（专注番茄钟/决策骰子），始终8个 */
+#ovDesk .dsk-app.v229-hide,#ovYdDesk .ydk-app.v229-hide{display:none!important;}
 
-/* 底部导航字号放大 */
-body.v7-elder #ovDesk .v7-nav .dsk-tab,body.v7-elder #ovYdDesk .v7-nav .ydk-tab,
-body.v7-elder #ovDesk .v7-game,body.v7-elder #ovYdDesk .v7-game{
+/* 底部导航（截图标准版字号） */
+#ovDesk .v7-nav .dsk-tab,#ovYdDesk .v7-nav .ydk-tab,
+#ovDesk .v7-game,#ovYdDesk .v7-game{
   font-size:clamp(12px,1.7vh,14px)!important;padding:clamp(6px,1.1vh,9px) 2px!important;}
+
+
+/* ---------- 超大字长辈版 body.v7-max：在标准版基础上字号放到最大 ---------- */
+/* 顶栏：略收敛以容纳5个按钮（关闭键不被挤出），仍明显大于标准版 */
+body.v7-max #ovDesk .v7-title,body.v7-max #ovYdDesk .v7-title{
+  font-size:clamp(16px,2.2vh,19px)!important;letter-spacing:0;}
+body.v7-max #ovDesk .v7-ic,body.v7-max #ovYdDesk .v7-ic{
+  min-width:clamp(32px,4.8vh,42px)!important;padding:2px 4px!important;gap:1px!important;}
+body.v7-max #ovDesk .v7-ic .v229-lbl,body.v7-max #ovYdDesk .v7-ic .v229-lbl{
+  font-size:clamp(10px,1.45vh,13px)!important;}
+body.v7-max #ovDesk .v7-icons,body.v7-max #ovYdDesk .v7-icons{gap:3px!important;}
+
+/* 主卡：压缩内边距换取更大字号，保持一屏 */
+body.v7-max #ovDesk .v7-hero,body.v7-max #ovYdDesk .v7-hero{
+  padding:clamp(6px,1vh,9px) 11px!important;}
+body.v7-max #ovDesk .v7-date,body.v7-max #ovYdDesk .v7-date{font-size:clamp(30px,4.4vh,40px)!important;}
+body.v7-max #ovDesk .v7-lunar,body.v7-max #ovYdDesk .v7-lunar{font-size:clamp(14px,2vh,18px)!important;}
+body.v7-max #ovDesk .v7-temp,body.v7-max #ovYdDesk .v7-temp{font-size:clamp(25px,3.7vh,33px)!important;}
+body.v7-max #ovDesk .v7-place,body.v7-max #ovYdDesk .v7-place{font-size:clamp(12px,1.7vh,15px)!important;}
+body.v7-max #ovDesk .v7-tag,body.v7-max #ovYdDesk .v7-tag{font-size:clamp(12px,1.7vh,15px)!important;padding:3px 10px!important;}
+body.v7-max #ovDesk .v7-ava,body.v7-max #ovYdDesk .v7-ava{width:clamp(46px,6.8vh,58px)!important;height:clamp(46px,6.8vh,58px)!important;}
+body.v7-max #ovDesk .v7-petname,body.v7-max #ovYdDesk .v7-petname{font-size:clamp(16px,2.4vh,20px)!important;}
+body.v7-max #ovDesk .v7-petlv,body.v7-max #ovYdDesk .v7-petlv{font-size:clamp(13px,1.9vh,16px)!important;}
+body.v7-max #ovDesk .v7-ennum,body.v7-max #ovYdDesk .v7-ennum{font-size:clamp(14px,2vh,17px)!important;}
+body.v7-max #ovDesk .v7-go,body.v7-max #ovYdDesk .v7-go{font-size:clamp(13px,1.9vh,16px)!important;padding:7px 12px!important;}
+body.v7-max #ovDesk .v7-bar,body.v7-max #ovYdDesk .v7-bar{height:9px!important;}
+
+/* 每日一言：字号放到最大，压缩内边距 */
+body.v7-max #ovDesk .v7-quote,body.v7-max #ovYdDesk .v7-quote{
+  padding:clamp(6px,1vh,9px) 11px!important;margin:clamp(4px,0.7vh,6px) 0!important;}
+body.v7-max #ovDesk .v7-quote .v7-qt,body.v7-max #ovYdDesk .v7-quote .v7-qt{
+  font-size:clamp(19px,2.9vh,24px)!important;line-height:1.42!important;}
+body.v7-max #ovDesk .v7-qh,body.v7-max #ovYdDesk .v7-qh{font-size:clamp(15px,2.1vh,18px)!important;}
+body.v7-max #ovDesk .v7-qfrom,body.v7-max #ovYdDesk .v7-qfrom{font-size:clamp(12px,1.7vh,14px)!important;}
+
+/* 网格：图标/文字放到最大，行高撑满剩余空间 */
+body.v7-max #ovDesk .v7-gridwrap .dsk-grid,body.v7-max #ovYdDesk .v7-gridwrap .ydk-grid{
+  grid-auto-rows:clamp(112px,20vh,172px)!important;gap:clamp(8px,1.5vh,14px) clamp(5px,1.6vw,9px)!important;}
+body.v7-max #ovDesk .v7-gridwrap .dsk-ico,body.v7-max #ovYdDesk .v7-gridwrap .ydk-ico{
+  width:clamp(52px,8.6vh,72px)!important;height:clamp(52px,8.6vh,72px)!important;
+  font-size:clamp(28px,4.6vh,38px)!important;}
+body.v7-max #ovDesk .v7-gridwrap .dsk-nm,body.v7-max #ovYdDesk .v7-gridwrap .ydk-nm{
+  font-size:clamp(15px,2.25vh,19px)!important;}
+
+/* 底部导航字号放到最大 */
+body.v7-max #ovDesk .v7-nav .dsk-tab,body.v7-max #ovYdDesk .v7-nav .ydk-tab,
+body.v7-max #ovDesk .v7-game,body.v7-max #ovYdDesk .v7-game{
+  font-size:clamp(14px,2vh,17px)!important;padding:clamp(7px,1.2vh,10px) 2px!important;}
 </style>
 
-<script id="v228ElderModeJs">
+<script id="v229MaxFontJs">
 (function(){
 'use strict';
 var isMing=!!document.getElementById('ovDesk');
 var ovId=isMing?'ovDesk':'ovYdDesk';
-var KEY=isMing?'mx_desk_elder_v228':'fafu_desk_elder_v143';
+var KEY=isMing?'mx_desk_max_v229':'fafu_desk_max_v144';
 var PET=isMing?'杉杉':'芽芽';
-/* 长辈版精简掉的工具（计时/决策类，保留 8 个高频，含诗词三百首） */
 var HIDE={'专注番茄钟':1,'决策骰子':1};
-var LABEL={home:'首页',clock:'刷新',close:'关闭',fullscreen:'全屏',elder:'长辈'};
+var LABEL={home:'首页',clock:'刷新',close:'关闭',fullscreen:'全屏',max:'长辈'};
 function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
 function toast(t){var f=window.showToast||window.fafuToast||window.mxToast;
   try{if(typeof f==='function'){f(t);return;}}catch(e){}}
-var elder=false;
-try{elder=localStorage.getItem(KEY)==='1';}catch(e){}
+var max=false;
+try{max=localStorage.getItem(KEY)==='1';}catch(e){}
 
+/* 顶栏按钮：追加中文标签；长辈按钮 max 时显示「标准」 */
 function labelBtns(){
   var icons=$('#'+ovId+' .v7-icons');if(!icons)return;
   $$('.v7-ic',icons).forEach(function(b){
     var a=b.getAttribute('data-act');if(!LABEL[a])return;
-    var old=b.querySelector('.v228-lbl');
-    if(!old){old=document.createElement('span');old.className='v228-lbl';b.appendChild(old);}
-    var txt=(a==='elder'&&elder)?'标准':LABEL[a];
+    var old=b.querySelector('.v229-lbl');
+    if(!old){old=document.createElement('span');old.className='v229-lbl';b.appendChild(old);}
+    var txt=(a==='max'&&max)?'标准':LABEL[a];
     if(old.textContent!==txt)old.textContent=txt;
   });
 }
+/* 始终8个高频工具 */
 function markGrid(){
   var grid=$('#'+ovId+' .dsk-grid')||$('#'+ovId+' .ydk-grid');if(!grid)return;
   $$('.dsk-app,.ydk-app',grid).forEach(function(a){
     var nm=$('.dsk-nm,.ydk-nm',a);var name=nm?nm.textContent.trim():'';
-    if(HIDE[name])a.classList.add('v228-lite-hide');else a.classList.remove('v228-lite-hide');
+    if(HIDE[name])a.classList.add('v229-hide');else a.classList.remove('v229-hide');
   });
 }
-/* 长辈版术语大白话：能量→成长值、Lv.3→3级、进入成长中心→查看成长、换一句→换一条。
-   hero 由 v224 每 1.2s 重建，故定时幂等替换；关闭长辈版时恢复原文。 */
+/* 标准版/长辈版统一大白话术语 */
 function words(){
   var panel=$('#'+ovId);if(!panel)return;
   var en=$('.v7-ennum',panel);
-  if(en){ if(elder)en.textContent=en.textContent.replace(/杉杉能量|芽芽能量/g,'成长值').replace(/分$/,'').trim();
-    else en.textContent=en.textContent.replace(/成长值/g,PET+'能量'); }
+  if(en){var t=en.textContent.replace(/杉杉能量|芽芽能量/g,'成长值').replace(/分$/,'').trim();
+    if(en.textContent!==t)en.textContent=t;}
   var lv=$('.v7-petlv',panel);
-  if(lv){ if(elder)lv.textContent=lv.textContent.replace(/Lv\.(\d+)/,'$1级');
-    else lv.textContent=lv.textContent.replace(/(\d+)级/,'Lv.$1'); }
+  if(lv){var t2=lv.textContent.replace(/Lv\.(\d+)/,'$1级');
+    if(lv.textContent!==t2)lv.textContent=t2;}
   var go=$('.v7-go',panel);
-  if(go){ if(elder)go.textContent='查看成长 ›'; else go.textContent='进入成长中心 ›'; }
+  if(go){var t3='查看成长 ›';if(go.textContent.indexOf(t3)<0)go.textContent=t3;}
   var daily=$('[data-act="daily"]',panel);
-  if(daily){ if(elder){ if(daily.textContent.indexOf('换一条')<0)daily.textContent='换一条 ›'; }
-    else { if(daily.textContent.indexOf('换一条')>=0)daily.textContent='换一句 ›'; } }
+  if(daily){if(daily.textContent.indexOf('换一条')<0)daily.textContent='换一条 ›';}
 }
 function apply(){
-  document.body.classList.toggle('v7-elder',elder);
-  var eb=$('.v228-elder-btn');
-  if(eb){var old=eb.querySelector('.v228-lbl');if(old)old.textContent=elder?'标准':'长辈';
-    /* 图标：长辈版显示 👴，标准版显示 A+ */
-    if(eb.firstChild&&eb.firstChild.nodeType===3)eb.firstChild.textContent=(elder?'👴':'A+')+' ';}
+  document.body.classList.toggle('v7-max',max);
+  var eb=$('.v229-max-btn');
+  if(eb){var old=eb.querySelector('.v229-lbl');if(old)old.textContent=max?'标准':'长辈';
+    if(eb.firstChild&&eb.firstChild.nodeType===3)eb.firstChild.textContent=(max?'👴':'A+')+' ';}
   labelBtns();markGrid();words();
 }
 function inject(){
   var panel=$('#'+ovId+' .panel');if(!panel)return;
-  var icons=$('.v7-icons',panel);if(!icons||icons.querySelector('.v228-elder-btn'))return;
+  var icons=$('.v7-icons',panel);if(!icons||icons.querySelector('.v229-max-btn'))return;
   var b=document.createElement('button');
-  b.className='v7-ic v228-elder-btn';b.type='button';b.setAttribute('data-act','elder');
-  b.appendChild(document.createTextNode((elder?'👴':'A+')+' '));
-  var l=document.createElement('span');l.className='v228-lbl';l.textContent=elder?'标准':'长辈';b.appendChild(l);
-  b.title='切换长辈版（大字、简化）';
+  b.className='v7-ic v229-max-btn';b.type='button';b.setAttribute('data-act','max');
+  b.appendChild(document.createTextNode((max?'👴':'A+')+' '));
+  var l=document.createElement('span');l.className='v229-lbl';l.textContent=max?'标准':'长辈';b.appendChild(l);
+  b.title='切换超大字长辈版';
   var x=icons.querySelector('[data-act="close"]');
   if(x)icons.insertBefore(b,x);else icons.appendChild(b);
   labelBtns();
 }
 function toggle(){
-  elder=!elder;
-  try{localStorage.setItem(KEY,elder?'1':'0');}catch(e){}
+  max=!max;
+  try{localStorage.setItem(KEY,max?'1':'0');}catch(e){}
   apply();
-  toast(elder?'👴 已切换长辈版 · 字更大、操作更简单':'已恢复标准版');
+  toast(max?'👴 已切换超大字长辈版':'已恢复标准版');
 }
 document.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest&&e.target.closest('.v228-elder-btn');
+  var b=e.target&&e.target.closest&&e.target.closest('.v229-max-btn');
   if(!b)return;
   e.stopPropagation();e.preventDefault();toggle();
 },true);
-if(elder)document.body.classList.add('v7-elder');
+if(max)document.body.classList.add('v7-max');
 var t=setInterval(function(){inject();apply();},400);
 setTimeout(function(){clearInterval(t);},20000);
-/* 长期低频维持：全屏键重绘图标(textContent)会抹掉文字标签，这里补回 */
 setInterval(function(){labelBtns();markGrid();words();},1500);
 inject();apply();
-window.V228_ELDER={toggle:toggle,isElder:function(){return elder;}};
+window.V229_MAX={toggle:toggle,isMax:function(){return max;}};
 })();
 </script>
-<!-- ============ v228 / v143 END ============ -->
+<!-- ============ v229 / v144 END ============ -->
+<style id="v230Polish">
+/* ===== v230 / v145 艺术审美精修 ===== */
+/* 1) 工具名整齐：4字单行、5字均衡2行 */
+#ovDesk .v7-gridwrap .dsk-nm,#ovYdDesk .v7-gridwrap .ydk-nm{
+  text-align:center!important;line-height:1.24!important;letter-spacing:.2px!important;
+  text-wrap:balance!important;}
+body.v7-max #ovDesk .v7-gridwrap .dsk-nm,body.v7-max #ovYdDesk .v7-gridwrap .ydk-nm{
+  font-size:clamp(14px,2.0vh,17px)!important;line-height:1.28!important;}
+
+/* 2) 工具卡片：统一圆角 + 柔和阴影 + 细腻渐变 */
+#ovDesk .v7-gridwrap .dsk-app,#ovYdDesk .v7-gridwrap .ydk-app{
+  border-radius:14px!important;
+  box-shadow:0 2px 8px rgba(76,110,48,.07)!important;
+  background:linear-gradient(180deg,#ffffff 0%,#fbfdf7 100%)!important;}
+#ovDesk .v7-gridwrap .dsk-ico,#ovYdDesk .v7-gridwrap .ydk-ico{
+  background:linear-gradient(145deg,#f3f9ea 0%,#e5f1d4 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 3px rgba(76,110,48,.08)!important;}
+
+/* 3) 主卡/一言卡：质感阴影 + 一言左侧强调条 */
+#ovDesk .v7-hero,#ovYdDesk .v7-hero{
+  box-shadow:0 3px 14px rgba(76,110,48,.09)!important;}
+#ovDesk .v7-quote,#ovYdDesk .v7-quote{
+  box-shadow:0 3px 14px rgba(120,92,168,.10)!important;
+  border-left:3px solid #b9a4d6!important;}
+
+/* 4) 顶栏按钮：统一圆角 + 按压反馈 */
+#ovDesk .v7-ic,#ovYdDesk .v7-ic{
+  border-radius:9px!important;transition:transform .12s,box-shadow .12s!important;}
+#ovDesk .v7-ic:active,#ovYdDesk .v7-ic:active{transform:scale(.94)!important;}
+
+/* 5) 能量条：圆角 + 溢出 */
+#ovDesk .v7-bar,#ovYdDesk .v7-bar{border-radius:99px!important;overflow:hidden!important;}
+</style>
+<style id="v231NavTidy">
+/* ===== v231 / v146 底部导航整齐：flex均分 + 自然换行，全部完整可见 ===== */
+#ovDesk .v7-nav,#ovYdDesk .v7-nav{
+  display:flex!important;justify-content:space-between!important;
+  gap:2px!important;padding-left:6px!important;padding-right:6px!important;}
+#ovDesk .v7-nav .dsk-tab,#ovYdDesk .v7-nav .ydk-tab,
+#ovDesk .v7-game,#ovYdDesk .v7-game{
+  flex:1 1 0!important;min-width:0!important;
+  white-space:normal!important;text-align:center!important;
+  word-break:break-word!important;line-height:1.16!important;
+  font-size:clamp(12px,1.7vh,14px)!important;
+  padding:clamp(4px,0.7vh,7px) 1px!important;}
+body.v7-max #ovDesk .v7-nav .dsk-tab,body.v7-max #ovYdDesk .v7-nav .ydk-tab,
+body.v7-max #ovDesk .v7-game,body.v7-max #ovYdDesk .v7-game{
+  font-size:clamp(13px,1.72vh,14px)!important;}
+</style>
 </body>
 </html>
 
