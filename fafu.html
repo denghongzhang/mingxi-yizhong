@@ -23412,6 +23412,89 @@ body.v7-max #ovDesk .v7-game,body.v7-max #ovYdDesk .v7-game{
      本文件由 fafu_lianliankan.html(v147: 9关+单击切换) 同步而来，供 fafu_go.html 使用。 -->
 <!-- v148 END -->
 
+
+<!-- ============ v149 BEGIN: 9关速玩通关后"下一关"空白卡死修复 ============ -->
+<style id="v149NextFix">
+/* 无样式，纯逻辑修复；此 style 仅作标记锚点 */
+</style>
+<script id="v149NextFixJs">
+(function(){
+  'use strict';
+  var QKEY='fafu_quick_mode_v140';
+  function isQuick(){ try{return localStorage.getItem(QKEY)!=='99';}catch(e){return true;} }
+  function toast(t){
+    try{ var f=window.showToast||window.fafuToast||window.mxToast; if(typeof f==='function'){f(t);return;} }catch(e){}
+    try{ var d=document.createElement('div'); d.textContent=t;
+      d.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:99999;background:rgba(30,50,25,.92);color:#fff;padding:8px 16px;border-radius:18px;font-size:13px;font-weight:800;';
+      document.body.appendChild(d); setTimeout(function(){d.remove();},2200); }catch(e){}
+  }
+  /* 核心：重写结算"下一关"按钮，9关模式强制走 QUICK9 推进 */
+  function hookNext(){
+    var btn=document.getElementById('btnWinNext'); if(!btn||btn.__v149)return; btn.__v149=true;
+    var orig=btn.onclick;
+    btn.onclick=function(e){
+      if(!isQuick()){ if(orig)return orig.apply(this,arguments); return; }
+      var Q=window.FAFU_QUICK_V140;
+      if(!Q){ if(orig)return orig.apply(this,arguments); return; }
+      /* 关掉结算浮层 */
+      try{ closeOv&&closeOv('ovWin'); }catch(err){}
+      e&&e.stopPropagation&&e.stopPropagation();
+      /* 用 stepTrack(1)：9关模式下 v140 的 myStep 钩子会沿 QUICK9 推进；
+         到序列末尾自动进第10关(3倍速玩)。这是最稳的路径。 */
+      try{
+        if(typeof window.stepTrack==='function'){
+          window.stepTrack(1);
+          /* 检查：若推进后棋盘仍空白（如第10关次数已满 goBonus 返回 false），恢复到速玩序列 */
+          setTimeout(function(){
+            try{
+              var bd=document.getElementById('board');
+              var tiles=bd?bd.querySelectorAll('.tile,.tilebtn').length:0;
+              if(tiles===0 && Q && Q.goQuick){ Q.goQuick(0); toast('⏳ 本小时3局已用完，已回到速玩关'); }
+            }catch(e2){}
+          },260);
+          return;
+        }
+      }catch(err){}
+      /* 兜底：直接按 QUICK9 序列推进 */
+      try{
+        var pos=0;
+        try{ var ci=(typeof curIdx!=='undefined')?curIdx:0; var p=Q.QUICK9.indexOf(ci); pos=p<0?0:p+1; }catch(err2){}
+        if(pos>=Q.QUICK9.length){ Q.goBonus&&Q.goBonus(); }
+        else { Q.goQuick&&Q.goQuick(pos); }
+      }catch(err3){ if(orig)return orig.apply(this,arguments); }
+    };
+  }
+  var t=setInterval(function(){ hookNext(); },400);
+  setTimeout(function(){ clearInterval(t); },25000);
+  hookNext();
+
+  /* 兜底：若检测到棋盘空白、处于9关模式、且无任何浮层显示，恢复到当前速玩关（防已卡死页面自愈） */
+  setTimeout(function(){
+    try{
+      if(!isQuick())return;
+      /* 有浮层显示时跳过（正在结算/看简介属正常空白） */
+      var ovOpen=false;
+      try{ var ovs=document.querySelectorAll('.overlay.show,.ov.show'); ovOpen=ovs.length>0; }catch(e){}
+      if(ovOpen)return;
+      var bd=document.getElementById('board');
+      var tiles=bd?bd.querySelectorAll('.tile,.tilebtn').length:0;
+      if(tiles===0){
+        var Q=window.FAFU_QUICK_V140;
+        if(Q&&Q.goQuick){
+          var ci=(typeof curIdx!=='undefined')?curIdx:0;
+          var p=Q.QUICK9.indexOf(ci);
+          Q.goQuick(p<0?0:p);
+          toast('已恢复棋盘');
+        }
+      }
+    }catch(e){}
+  },3500);
+
+  window.FAFU_V149={hookNext:hookNext};
+})();
+</script>
+<!-- ============ v149 END ============ -->
+
 </body>
 </html>
 
