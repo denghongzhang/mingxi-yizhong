@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>福农人·校史连连看 · 正在接入…</title>
+<!-- 预连接同域游戏文档，并在解析阶段就开始预取：跳转时命中缓存，近乎秒开。
+     主线路：腾讯云开发 CloudBase 同域（tcloudbaseapp.com）——与游戏同域，微信内不会二次拦截，直连即进游戏；
+     COS 全球加速仅作为「同域不可达」时的手动兜底，绝不自动跨域跳转（避免微信安全拦截）。 -->
+<link rel="preconnect" href="https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com">
+<link rel="prefetch" as="document" href="https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com/fafu.html?v=148&lite=1">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+    background:linear-gradient(160deg,#3a5a1f 0%,#6b9a2e 55%,#c9b53c 100%);color:#fff;overflow:hidden;}
+  .wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;}
+  .ring{width:54px;height:54px;border:5px solid rgba(255,255,255,.32);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:22px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  h1{font-size:21px;font-weight:800;letter-spacing:2px;margin:0 0 10px;text-shadow:0 2px 8px rgba(0,0,0,.25);}
+  p{font-size:14px;opacity:.92;margin:4px 0;line-height:1.7;}
+  .ln{margin-top:16px;font-size:13px;opacity:.8;min-height:18px;letter-spacing:.5px;}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffe08a;margin:0 3px;animation:bl 1.1s infinite}
+  .dot:nth-child(2){animation-delay:.18s}.dot:nth-child(3){animation-delay:.36s}
+  @keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+  .btns{display:none;margin-top:24px;flex-direction:column;gap:12px;width:248px;}
+  .btns a{display:block;padding:14px 0;border-radius:13px;font-size:15px;font-weight:700;text-decoration:none;color:#3a5a1f;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.2);}
+  .btns a:active{transform:translateY(1px)}
+  .hint{display:none;margin-top:18px;font-size:11px;opacity:.62;max-width:290px;line-height:1.6;}
+  .brand{position:fixed;bottom:16px;left:0;width:100%;text-align:center;font-size:11px;letter-spacing:2px;opacity:.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ring" id="ring"></div>
+  <h1>正在进入《校史连连看》</h1>
+  <p>马上就好～先看看福农 90 年 🌾</p>
+  <div class="ln" id="ln"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <div class="btns" id="btns">
+    <a id="bA" href="#">🟢 国内线路 · 腾讯云直连</a>
+    <a id="bB" href="#">🌐 国际线路 · 全球加速</a>
+  </div>
+  <div class="hint" id="hint">主线路连接超时，可手动选择；两条线路内容一致。</div>
+</div>
+<div class="brand">福农人·校史连连看 · 福农人</div>
+<script>
+/* 主线路：腾讯云开发 CloudBase 同域（tcloudbaseapp.com）——与游戏同域，微信内免二次拦截，直连即进游戏；
+   兜底线路：COS 全球加速（跨域），仅当同域不可达时由用户手动选择，绝不自动跨域跳转。 */
+const CB  = 'https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com/fafu.html?v=148&lite=1';
+const COSM= 'https://fafu-llk-1469780385.cos.ap-guangzhou.myqcloud.com/fafu.html?lite=1&v=148'; /* 国际线兜底：海外可访问 */
+const ln = document.getElementById('ln');
+let decided=false;
+function go(u){ if(decided) return; decided=true; try{ location.replace(u); }catch(e){ location.href=u; } }
+function manual(){
+  if(decided) return; decided=true;
+  document.getElementById('ring').style.display='none';
+  document.getElementById('btns').style.display='flex';
+  document.getElementById('hint').style.display='block';
+  ln.innerHTML='';
+  document.querySelector('h1').textContent='请选择游戏线路';
+  document.querySelector('p').textContent='主线路连接超时，可手动进入';
+  document.getElementById('bA').href=CB;
+  document.getElementById('bB').href=COSM;
+}
+/* 可达性探测（同域优先）：HEAD no-cors 只要连得通即视为可达 */
+function probe(url, budget){
+  return new Promise(res=>{
+    const to=setTimeout(()=>res(false), budget);
+    fetch(url,{method:'HEAD',cache:'no-store',mode:'no-cors'})
+      .then(()=>{ clearTimeout(to); res(true); })
+      .catch(()=>{ clearTimeout(to); res(false); });
+  });
+}
+/* 优先同域 CloudBase：可达即直连进游戏（同域，微信不二次拦截）；不可达才给出手动入口 */
+(async()=>{
+  const ok = await probe(CB, 4000);
+  if(ok) go(CB); else manual();
+})();
+/* 兜底：超时未跳转则给出手动入口 */
+setTimeout(manual, 6000);
+</script>
+</body></html>
