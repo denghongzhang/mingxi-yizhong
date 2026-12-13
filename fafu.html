@@ -23495,6 +23495,116 @@ body.v7-max #ovDesk .v7-game,body.v7-max #ovYdDesk .v7-game{
 </script>
 <!-- ============ v149 END ============ -->
 
+
+
+<!-- ============ v150 BEGIN: 提亮配色(消除灰蒙蒙) + 奖励关次数满兜底 ============ -->
+<style id="v150Bright">
+/* ===== ① 消除灰蒙蒙：棋盘/顶栏/底栏强制明亮暖色，昼夜氛围层不再压暗主界面 ===== */
+/* fa-tint 昼夜滤镜：仅保留氛围，不覆盖主界面内容（确保棋盘始终暖色明亮） */
+.fa-tint{ opacity:0 !important; }
+html[class*="fa-wx"] .fa-tint{ opacity:0 !important; }
+/* 棋盘底：明亮米黄暖纸色，高对比 */
+#boardBox{
+  background:
+    radial-gradient(900px 300px at 50% -8%, rgba(255,253,244,.98), transparent 60%),
+    radial-gradient(700px 260px at 50% 108%, rgba(150,115,66,.06), transparent 58%),
+    linear-gradient(180deg,#fdf6e6 0%,#f7ecd4 100%) !important;
+  filter:none !important; opacity:1 !important;
+}
+/* 主界面整体：去除任何亮度/灰度压制，保持鲜亮 */
+body, #app, .wrap, #stage, #boardWrap, #boardArea{ filter:none !important; }
+/* 棋子饱和提亮：色彩更鲜明 */
+#board .tile, #board .tilebtn{ filter:saturate(1.12) brightness(1.05) !important; }
+/* 顶栏/底栏：明亮 */
+header, .hud, footer{ filter:none !important; }
+/* 若引导遮罩意外残留，强制隐藏（避免整屏发灰） */
+.onboard:not(.show){ display:none !important; }
+.onboard:not(.show) .ob-dim{ display:none !important; }
+</style>
+<script id="v150BrightJs">
+(function(){
+  'use strict';
+  /* 引导关闭时彻底清理遮罩，防止 ob-dim 残留导致灰蒙蒙 */
+  var _origFinish=null;
+  try{ if(typeof window.obFinish==='function'){ _origFinish=window.obFinish;
+    window.obFinish=function(){ try{_origFinish.apply(this,arguments);}catch(e){}
+      try{var l=document.getElementById('obLayer');if(l){l.classList.remove('show');l.style.display='none';}
+          var d=document.querySelector('.ob-dim');if(d)d.style.display='none';}catch(e){} };
+  }}catch(e){}
+  var guard=setInterval(function(){
+    try{
+      var l=document.getElementById('obLayer');
+      if(l && !l.classList.contains('show')){ l.style.display='none'; var d=l.querySelector('.ob-dim'); if(d)d.style.display='none'; }
+    }catch(e){}
+  },500);
+  setTimeout(function(){clearInterval(guard);},20000);
+})();
+</script>
+
+<script id="v150BonusFixJs">
+(function(){
+  'use strict';
+  var QKEY='fafu_quick_mode_v140';
+  function isQuick(){ try{return localStorage.getItem(QKEY)!=='99';}catch(e){return true;} }
+  function toast(t){
+    try{var f=window.showToast||window.fafuToast||window.mxToast;if(typeof f==='function'){f(t);return;}}catch(e){}
+    try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:99999;background:rgba(30,50,25,.92);color:#fff;padding:8px 16px;border-radius:18px;font-size:13px;font-weight:800;';document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}catch(e){}
+  }
+  function tileCount(){ try{var bd=document.getElementById('board');return bd?bd.querySelectorAll('.tile,.tilebtn').length:-1;}catch(e){return -1;} }
+  function onBonus(){ try{var lv=LEVELS[curIdx];return lv&&lv.yLabel==='🎁 3倍速玩';}catch(e){return false;} }
+
+  /* ===== ② 核心修复：通关结算"下一关"点击后，若因奖励关次数已满导致空白，主动回到速玩关 ===== */
+  function patchNext(){
+    var btn=document.getElementById('btnWinNext'); if(!btn||btn.__v150)return; btn.__v150=true;
+    var orig=btn.onclick;
+    btn.onclick=function(e){
+      var ret;
+      try{ ret=orig?orig.apply(this,arguments):undefined; }catch(err){}
+      if(!isQuick()) return ret;
+      /* 延迟检查：点击后若棋盘空白且无浮层，立即恢复到速玩关 */
+      setTimeout(function(){
+        try{
+          var ovOpen=document.querySelector('.overlay.show,.ov.show');
+          if(ovOpen) return;
+          if(tileCount()===0){
+            var Q=window.FAFU_QUICK_V140;
+            if(Q&&Q.goQuick){ Q.goQuick(0); toast('⏳ 奖励局已结束，已回到速玩关'); }
+          }
+        }catch(err){}
+      },420);
+      return ret;
+    };
+  }
+
+  /* ===== 持续性兜底：任何时刻只要处于速玩模式、棋盘空白、且无浮层，自动恢复（防已卡死页面自愈） ===== */
+  var lastFix=0;
+  var guard=setInterval(function(){
+    try{
+      if(!isQuick()) return;
+      var ovOpen=document.querySelector('.overlay.show,.ov.show,.onboard.show');
+      if(ovOpen) return;
+      var n=tileCount();
+      if(n===0){
+        var now=Date.now();
+        if(now-lastFix<1500) return;   // 避免频繁重复
+        lastFix=now;
+        var Q=window.FAFU_QUICK_V140;
+        if(Q&&Q.goQuick){ Q.goQuick(0); toast('已恢复棋盘'); }
+      }
+    }catch(e){}
+  },900);
+  /* 长时间驻守：游戏可能长时间停留，延长到 5 分钟 */
+  setTimeout(function(){clearInterval(guard);},5*60*1000);
+
+  var pt=setInterval(function(){patchNext();},500);
+  setTimeout(function(){clearInterval(pt);},20000);
+  patchNext();
+
+  window.FAFU_V150={patchNext:patchNext};
+})();
+</script>
+<!-- ============ v150 END ============ -->
+
 </body>
 </html>
 
