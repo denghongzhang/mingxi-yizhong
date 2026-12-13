@@ -8,7 +8,7 @@
      主线路：腾讯云开发 CloudBase 同域（tcloudbaseapp.com）——与游戏同域，微信内不会二次拦截，直连即进游戏；
      COS 全球加速仅作为「同域不可达」时的手动兜底，绝不自动跨域跳转（避免微信安全拦截）。 -->
 <link rel="preconnect" href="https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com">
-<link rel="prefetch" as="document" href="https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com/fafu.html?v=149&lite=1">
+<link rel="prefetch" as="document" href="https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com/fafu.html?v=150&lite=1">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
@@ -45,8 +45,8 @@
 <script>
 /* 主线路：腾讯云开发 CloudBase 同域（tcloudbaseapp.com）——与游戏同域，微信内免二次拦截，直连即进游戏；
    兜底线路：COS 全球加速（跨域），仅当同域不可达时由用户手动选择，绝不自动跨域跳转。 */
-const CB  = 'https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com/fafu.html?v=149&lite=1';
-const COSM= 'https://fafu-llk-1469780385.cos.ap-guangzhou.myqcloud.com/fafu.html?lite=1&v=149'; /* 国际线兜底：海外可访问 */
+const CB  = 'https://byt-d2g8u4ybu5bd46c4f-1469780385.tcloudbaseapp.com/fafu.html?v=150&lite=1';
+const COSM= 'https://fafu-llk-1469780385.cos.ap-guangzhou.myqcloud.com/fafu.html?lite=1&v=150'; /* 国际线兜底：海外可访问 */
 const ln = document.getElementById('ln');
 let decided=false;
 function go(u){ if(decided) return; decided=true; try{ location.replace(u); }catch(e){ location.href=u; } }
