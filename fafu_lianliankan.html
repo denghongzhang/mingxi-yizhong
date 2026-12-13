@@ -23324,6 +23324,87 @@ body.v7-max #ovDesk .v7-nav .dsk-tab,body.v7-max #ovYdDesk .v7-nav .ydk-tab,
 body.v7-max #ovDesk .v7-game,body.v7-max #ovYdDesk .v7-game{
   font-size:clamp(13px,1.72vh,14px)!important;}
 </style>
+
+<!-- ============ v147 BEGIN: 强制默认9关 + 单击切换印章(手机可用) ============ -->
+<script id="v147QuickDefault">
+(function(){
+  'use strict';
+  var QKEY='fafu_quick_mode_v140';
+  function $(s){return document.querySelector(s);}
+  function setMode(m){ try{localStorage.setItem(QKEY,m);}catch(e){} }
+  function getMode(){ try{return localStorage.getItem(QKEY);}catch(e){return null;} }
+  function isQuick(){ var m=getMode(); return m!=='99'; }   /* 默认/任意非99 → 9关速玩 */
+  function toast(t){
+    try{var f=window.showToast||window.fafuToast||window.mxToast;if(typeof f==='function'){f(t);return;}}catch(e){}
+    try{var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:999999;background:rgba(40,30,10,.94);color:#ffe9a8;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:800;border:1px solid #ffe08a;box-shadow:0 4px 18px rgba(0,0,0,.3);';document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}catch(e){}
+  }
+  function paintSeal(){
+    var s=$('#seal'); if(!s)return;
+    var t=isQuick()?'9关':'99关';
+    if((s.textContent||'').trim()!==t){ try{s.textContent=t;}catch(e){} }
+    s.title='轻点切换：9关速玩 / 99关完整版';
+    s.style.cursor='pointer';
+  }
+
+  /* ① C方案核心：强制清除老用户的"99关"记忆 → 默认9关 */
+  function forceDefault(){
+    var m=getMode();
+    if(m==='99'){ setMode('9'); paintSeal(); }
+  }
+  forceDefault();
+
+  /* ② 长效维持印章文案（覆盖引擎把印章重置为99关 / v140只跑15秒的窗口） */
+  var n=0;
+  var sealIv=setInterval(function(){
+    paintSeal();
+    if(++n>240) clearInterval(sealIv);   /* 约2分钟后停止，避免常驻 */
+  },500);
+
+  /* ③ 把切换从"双击"(手机无效)改为"单击"，带防抖避免与 dblclick 重复触发 */
+  var lastTap=0;
+  function bindClick(){
+    var s=$('#seal'); if(!s||s.__v147)return; s.__v147=true;
+    s.addEventListener('click',function(e){
+      var now=Date.now();
+      if(now-lastTap<400) return;   /* 400ms 内不重复处理 */
+      lastTap=now;
+      var toQuick=!isQuick();       /* 当前99 → 切成9；当前9 → 切成99 */
+      setMode(toQuick?'9':'99');
+      paintSeal();
+      if(toQuick){
+        try{ if(window.FAFU_QUICK_V140&&window.FAFU_QUICK_V140.goQuick) window.FAFU_QUICK_V140.goQuick(0); }catch(err){}
+        toast('⚡ 已切换：9关速玩');
+      }else{
+        toast('📜 已切换：99关完整版');
+        try{ if(typeof loadLevel==='function') loadLevel(); }catch(err){}
+      }
+    });
+  }
+  var ci=setInterval(function(){ bindClick(); },400);
+  setTimeout(function(){ clearInterval(ci); },20000);
+
+  /* ④ 抑制旧 dblclick 切换：若触发了双击，避免出现"单击+双击"两次切换抵消；
+        这里改为单击已能完成切换，双击只保留原印章放大(若存在) */
+  document.addEventListener('dblclick',function(e){
+    var t=e.target; if(t&&t.id==='seal'){ e.stopPropagation(); }
+  },false);
+
+  /* ⑤ 首次加载后跳到第1个速玩关，让"9关速玩"真正生效(显示 QUICK9 进度) */
+  setTimeout(function(){
+    try{
+      if(isQuick() && window.FAFU_QUICK_V140){
+        window.FAFU_QUICK_V140.goQuick(0);
+        paintSeal();
+      }
+    }catch(e){}
+  },2600);
+
+  window.FAFU_V147={isQuick:isQuick,setMode:setMode,paintSeal:paintSeal};
+})();
+</script>
+<!-- ============ v147 END ============ -->
+<!-- v147 说明：强制默认9关速玩 / 清除老用户99关记忆 / 印章单击切换(替代手机无效的双击) -->
+
 </body>
 </html>
 
