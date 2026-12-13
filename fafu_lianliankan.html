@@ -11232,7 +11232,7 @@ async function wxFetch(){
       const g=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(WX.city)}&count=10&language=zh`);
       const gj=await g.json();
       if(gj.results&&gj.results.length){
-        const r=gj.results.slice().sort((a,b)=>(b.population||0)-(a.population||0))[0];
+        var _rs=gj.results.slice();if(WX.city&&WX.city.indexOf('明溪')>=0){var _fj=_rs.filter(function(x){return (x.admin1||'').indexOf('福建')>=0||(x.country||'')==='中国'&&(x.admin1||'').indexOf('福建')>=0;});if(_fj.length)_rs=_fj;}const r=_rs.sort((a,b)=>(b.population||0)-(a.population||0))[0];
         WX.lat=r.latitude; WX.lon=r.longitude; WX.tz=r.timezone||WX.tz;
         if(r.country) WX.city=r.name+'·'+r.country;
       }
@@ -23404,6 +23404,13 @@ body.v7-max #ovDesk .v7-game,body.v7-max #ovYdDesk .v7-game{
 </script>
 <!-- ============ v147 END ============ -->
 <!-- v147 说明：强制默认9关速玩 / 清除老用户99关记忆 / 印章单击切换(替代手机无效的双击) -->
+
+
+<!-- ============ v148 BEGIN: 明溪天气精准定位(福建明溪) ============ -->
+<!-- v148 修复：QR跳转页实际加载 fafu.html；geocoding 搜"明溪"三个同名(pop均null)，
+     原按人口排序取到第一个贵州明溪(28.13/107.91,阴4℃)，现改为优先福建省(24.78/118.18,约22℃)。
+     本文件由 fafu_lianliankan.html(v147: 9关+单击切换) 同步而来，供 fafu_go.html 使用。 -->
+<!-- v148 END -->
 
 </body>
 </html>
