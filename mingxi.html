@@ -22775,6 +22775,214 @@ body.v7-max #ovDesk .v7-nav .dsk-tab,body.v7-max #ovYdDesk .v7-nav .ydk-tab,
 body.v7-max #ovDesk .v7-game,body.v7-max #ovYdDesk .v7-game{
   font-size:clamp(13px,1.72vh,14px)!important;}
 </style>
+
+
+<!-- ============ v232 BEGIN: 引导修复 + 飞机大战HUD整齐化 ============ -->
+<style id="v232Fix">
+/* ===== ③ 新手引导：按钮文字横排，不再竖排挤压 ===== */
+#obLayer .ob-bubble .ob-actions{
+  flex-wrap:nowrap!important; justify-content:center!important; gap:8px!important;
+  width:100%!important;
+}
+#obLayer .ob-bubble .ob-btn{
+  flex:0 0 auto!important; white-space:nowrap!important;
+  min-width:64px!important; padding:8px 14px!important; font-size:13px!important;
+  line-height:1.2!important; height:auto!important; text-align:center!important;
+}
+#obLayer .ob-bubble{ max-width:min(460px,94vw)!important; }
+/* 引导显示时，压掉其它浮层/气泡，避免多浮层同时出现造成"卡住"错觉 */
+body.ob-open .ftb,body.ob-open .toast,body.ob-open .fa-status{ display:none!important; }
+
+/* ===== ④ 飞机大战/坦克大战 HUD：紧凑两行、按键等宽对齐、最大化战场 ===== */
+#ovTradMini.v39-shoot-hud .mini-hud,
+#ovTradMini .mini-hud.v39-shoot-hud{
+  display:grid!important;
+  grid-template-columns:auto 1fr auto!important;
+  grid-template-areas:
+    "close title lobby"
+    "tools tools tools"!important;
+  gap:5px 8px!important; padding:7px 10px!important;
+}
+#ovTradMini.v39-shoot-hud .mini-hud #miniClose{grid-area:close!important;}
+#ovTradMini.v39-shoot-hud .mini-hud #miniLobby{grid-area:lobby!important;justify-self:end!important;}
+#ovTradMini.v39-shoot-hud .mini-hud .mini-title{grid-area:title!important;text-align:center!important;flex:none!important;}
+/* 得分行并入工具行上方，紧凑显示 */
+#ovTradMini.v39-shoot-hud .mini-hud .mini-score{
+  grid-area:tools!important; justify-self:center!important; flex:none!important;
+  order:-1!important; margin-bottom:2px!important; font-size:11px!important;
+}
+/* 工具按钮统一放入第二行，等宽横排 */
+#ovTradMini.v39-shoot-hud .mini-hud .mini-howto-btn{
+  flex:1 1 0!important; min-width:0!important; padding:5px 4px!important;
+  font-size:11.5px!important; white-space:nowrap!important; min-height:30px!important;
+}
+#ovTradMini.v39-shoot-hud .mini-hud .mini-score + .mini-howto-btn{margin-top:16px!important;}
+/* 兜底：若 grid 未生效，至少压缩 padding 与行距 */
+#ovTradMini .mini-hud{ padding:6px 8px!important; gap:4px!important; }
+#ovTradMini .mini-hud button{ min-height:28px!important; padding:4px 8px!important; }
+</style>
+<script id="v232FixJs">
+(function(){
+  'use strict';
+  /* ③ 引导显示时给 body 打标，压制其它气泡；关闭时移除 */
+  function syncObState(){
+    try{
+      var l=document.getElementById('obLayer');
+      if(l && l.classList.contains('show')) document.body.classList.add('ob-open');
+      else document.body.classList.remove('ob-open');
+    }catch(e){}
+  }
+  var g1=setInterval(syncObState,300); setTimeout(function(){clearInterval(g1);},30000);
+  syncObState();
+
+  /* ④ 飞机大战 HUD 重排：把工具按钮集中到第二行，缩短文案，最大化战场 */
+  function tidyShootHUD(){
+    try{
+      var ov=document.getElementById('ovTradMini');
+      if(!ov || !ov.classList.contains('show')) return;
+      var hud=ov.querySelector('.mini-hud');
+      if(!hud || hud.__v232) return;
+      /* 仅射击游戏：存在暂停按钮 */
+      if(!document.getElementById('miniPause')) return;
+      hud.__v232=true;
+      ov.classList.add('v39-shoot-hud');
+      /* 简化按钮文案，整齐统一 */
+      var short={miniPause:'⏸暂停',miniFeel:'⚙体验',miniProgram:'🎬片单',miniAlumni:'🎓助威团',miniHowto:'❓玩法'};
+      for(var id in short){var b=document.getElementById(id);if(b)b.textContent=short[id];}
+      /* 把工具按钮从各处移到 HUD 末尾，形成整齐一行 */
+      var ids=['miniHowto','miniVoice','miniDialect','miniPause','miniFeel','miniProgram','miniAlumni'];
+      var score=hud.querySelector('.mini-score');
+      ids.forEach(function(id){
+        var b=document.getElementById(id);
+        if(b && b.parentNode===hud){ hud.appendChild(b); }
+      });
+      /* 得分放到最前（工具行顶部） */
+      if(score && score.parentNode===hud){ hud.insertBefore(score,hud.firstChild); }
+    }catch(e){}
+  }
+  var g2=setInterval(tidyShootHUD,400); setTimeout(function(){clearInterval(g2);},25000);
+  tidyShootHUD();
+
+  window.MX_V232={tidyShootHUD:tidyShootHUD};
+})();
+</script>
+<!-- ============ v232 END ============ -->
+
+
+
+<!-- ============ v233 BEGIN: 飞机大战HUD简洁两行布局(覆盖v232的grid方案) ============ -->
+<style id="v233Hud">
+/* 撤销 v232 对 HUD 的 grid 定义，回归 flex 两行 */
+#ovTradMini.v39-shoot-hud .mini-hud,
+#ovTradMini .mini-hud.v39-shoot-hud{
+  display:flex!important; flex-direction:column!important;
+  flex-wrap:nowrap!important; align-items:stretch!important;
+  gap:4px!important; padding:6px 8px!important;
+}
+/* 第一行：关闭/返回/标题/得分 横向排布 */
+#ovTradMini.v39-shoot-hud .mini-hud .v233-top{
+  display:flex!important; align-items:center!important; gap:6px!important; width:100%!important;
+}
+#ovTradMini.v39-shoot-hud .mini-hud .v233-top .mini-title{
+  flex:1 1 auto!important; text-align:center!important; font-size:13px!important;
+  white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important;
+}
+#ovTradMini.v39-shoot-hud .mini-hud .v233-top .mini-score{
+  flex:0 0 auto!important; font-size:10.5px!important; white-space:nowrap!important; margin:0!important;
+}
+/* 第二行：工具按钮等宽均分一行 */
+#ovTradMini.v39-shoot-hud .mini-hud .v233-tools{
+  display:flex!important; align-items:center!important; gap:4px!important; width:100%!important;
+}
+#ovTradMini.v39-shoot-hud .mini-hud .v233-tools button{
+  flex:1 1 0!important; min-width:0!important; padding:5px 2px!important;
+  font-size:11px!important; white-space:nowrap!important; min-height:30px!important;
+  border-radius:7px!important;
+}
+/* 得分不再单独占据工具行 */
+#ovTradMini.v39-shoot-hud .mini-hud .mini-score{margin-bottom:0!important;order:0!important;}
+</style>
+<script id="v233HudJs">
+(function(){
+  'use strict';
+  function tidy(){
+    try{
+      var ov=document.getElementById('ovTradMini');
+      if(!ov||!ov.classList.contains('show'))return;
+      var hud=ov.querySelector('.mini-hud');
+      if(!hud||hud.__v233)return;
+      if(!document.getElementById('miniPause'))return;  // 仅射击游戏
+      ov.classList.add('v39-shoot-hud');
+      /* 按钮文案精简统一 */
+      var short={miniPause:'⏸暂停',miniFeel:'⚙体验',miniProgram:'🎬片单',miniAlumni:'🎓助威团',miniHowto:'❓玩法'};
+      for(var id in short){var b=document.getElementById(id);if(b)b.textContent=short[id];}
+      /* 创建第一行容器：关闭+返回+标题+得分 */
+      var top=document.createElement('div'); top.className='v233-top';
+      var tools=document.createElement('div'); tools.className='v233-tools';
+      var topIds=['miniClose','miniLobby'];
+      var toolIds=['miniHowto','miniVoice','miniDialect','miniPause','miniFeel','miniProgram','miniAlumni'];
+      topIds.forEach(function(id){var e=document.getElementById(id);if(e)top.appendChild(e);});
+      var title=hud.querySelector('.mini-title'); if(title)top.appendChild(title);
+      var score=hud.querySelector('.mini-score'); if(score)top.appendChild(score);
+      var diff=document.getElementById('mdiff'); if(diff)diff.style.display='none';
+      toolIds.forEach(function(id){var e=document.getElementById(id);if(e)tools.appendChild(e);});
+      /* 清空hud剩余并放入两行 */
+      hud.innerHTML=''; hud.appendChild(top); hud.appendChild(tools);
+      hud.__v233=true;
+    }catch(e){}
+  }
+  var t=setInterval(tidy,350); setTimeout(function(){clearInterval(t);},25000);
+  tidy();
+  window.MX_V233={tidy:tidy};
+})();
+</script>
+<!-- ============ v233 END ============ -->
+
+
+
+<!-- ============ v234 BEGIN: 飞机HUD细节微调 ============ -->
+<style id="v234Hud">
+/* 第一行：返回大厅不换行、标题适中、得分缩到最小 */
+#ovTradMini.v39-shoot-hud .mini-hud .v233-top{gap:4px!important;}
+#ovTradMini.v39-shoot-hud .mini-hud .v233-top #miniLobby{
+  flex:0 0 auto!important; white-space:nowrap!important; font-size:11px!important;
+  padding:5px 7px!important; min-height:28px!important;
+}
+#ovTradMini.v39-shoot-hud .mini-hud .v233-top .mini-title{
+  flex:1 1 auto!important; min-width:0!important; font-size:12px!important;
+  white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important;
+}
+#ovTradMini.v39-shoot-hud .mini-hud .v233-top .mini-score{
+  flex:0 0 auto!important; font-size:9.5px!important; white-space:nowrap!important;
+  transform:scale(.94)!important; transform-origin:right center!important;
+}
+/* 第二行工具按钮：缩小字号与内边距，确保7个按钮单行完整 */
+#ovTradMini.v39-shoot-hud .mini-hud .v233-tools{gap:3px!important;}
+#ovTradMini.v39-shoot-hud .mini-hud .v233-tools button{
+  flex:1 1 0!important; min-width:0!important; padding:5px 1px!important;
+  font-size:10.5px!important; letter-spacing:-.3px!important; white-space:nowrap!important;
+  min-height:28px!important; border-radius:6px!important;
+}
+/* 语音/方言两枚极短按钮固定更窄 */
+#ovTradMini.v39-shoot-hud .mini-hud .v233-tools #miniVoice,
+#ovTradMini.v39-shoot-hud .mini-hud .v233-tools #miniDialect{flex:0 0 26px!important;font-size:11px!important;}
+</style>
+<script id="v234HudJs">
+(function(){
+  'use strict';
+  function polish(){
+    try{
+      var ov=document.getElementById('ovTradMini');
+      if(!ov||!ov.classList.contains('show')||!ov.classList.contains('v39-shoot-hud'))return;
+      var lobby=document.getElementById('miniLobby'); if(lobby)lobby.textContent='返回大厅';
+      var title=ov.querySelector('.mini-title'); if(title)title.textContent='✈️ 飞机大战·明溪逐梦';
+    }catch(e){}
+  }
+  var t=setInterval(polish,400); setTimeout(function(){clearInterval(t);},20000); polish();
+})();
+</script>
+<!-- ============ v234 END ============ -->
+
 </body>
 </html>
 
